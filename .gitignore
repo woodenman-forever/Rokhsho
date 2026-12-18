@@ -1,0 +1,58 @@
+# =========================
+# Rokhsho - Git Ignore
+# =========================
+
+# Flask private instance
+instance/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Databases
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+
+# Security and credentials
+*.key
+*.pem
+*.p12
+*.pfx
+credentials.json
+secrets.json
+
+# Python dependencies
+.packages/
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+
+# Logs
+*.log
+
+# VS Code
+.vscode/
+
+# Operating system
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Vercel
+.vercel/
+
+# Node.js
+node_modules/

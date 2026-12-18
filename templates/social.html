@@ -1,0 +1,6 @@
+<div class="panel stack"><h2>توضیحات استاد و مربی هوشمند</h2>درس‌ها و مربی هنوز فعال نیستند. برای تمرین، مهره و سپس خانهٔ مقصد را انتخاب کنید. حرکت تازه، ادامهٔ خط تمرین را عوض می‌کند و اصل بازی محفوظ می‌ماند.</div>
+<div class="panel stack"><h2>دیدگاه‌های کاربران</h2>{% if game and game.public %}
+<form class="row" method="post" action="/game/{{game.id}}">{% include 'csrf.html' %}<button name="action" value="star">{{ '★' if 'star' in marks else '☆' }} {{stars}}</button><button name="action" value="save">{{'حذف نشان' if 'save' in marks else 'نشان کردن'}}</button></form>
+<form method="post" class="stack" action="/game/{{game.id}}">{% include 'csrf.html' %}<textarea required maxlength="800" name="body" placeholder="دیدگاه شما"></textarea><button class="act" name="action" value="comment">ارسال دیدگاه عمومی</button></form>
+{% for c,name in comments[:20] %}<p><strong>{{name}}</strong> · {{ c.body }}</p>{% endfor %}{% if comments|length>20 %}<a href="?before={{comments[19][0].id}}">قدیمی‌تر</a>{% endif %}
+{% else %}دیدگاه‌ها فقط برای بازی عمومی فعال‌اند.{% endif %}</div>

@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html class="dark" dir="rtl" lang="fa"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>رخ شو — ورود و ساخت حساب کاربری</title>
+<meta content="ورود به حساب کاربری یا ساخت حساب رایگان در رخ شو برای تحلیل بازی‌های شطرنج با Stockfish، مرور اشتباهات گذشته و ذخیره آرشیو شخصی." name="description"/>
+<meta content="ورود رخ شو, ثبت نام رخ شو, تحلیل شطرنج, Stockfish, رخ شو" name="keywords"/>
+<meta content="index, follow" name="robots"/>
+<meta content="#181715" name="theme-color"/>
+
+<meta content="website" property="og:type"/>
+<meta content="fa_IR" property="og:locale"/>
+<meta content="رخ شو" property="og:site_name"/>
+<meta content="ورود و ثبت‌نام — رخ شو" property="og:title"/>
+<meta content="ورود یا ساخت حساب رایگان برای تحلیل بازی‌های شطرنج با Stockfish و مدیریت آرشیو شخصی." property="og:description"/>
+
+<meta content="summary" name="twitter:card"/>
+<meta content="ورود و ثبت‌نام — رخ شو" name="twitter:title"/>
+<meta content="ساخت حساب رایگان در پلتفرم تحلیل شطرنج رخ شو." name="twitter:description"/>
+
+
+
+
+<style data-stitch-css-vh="a4702fd475596599===
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes bubbleFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.06); }
+    }
+    /* جدا شدن کامل تکه موج‌دار و بخش باشگاه (سمت چپ) و افتادن آن‌ها به بیرون از صفحه */
+    @keyframes wingDetachFall {
+      0% {
+        transform: translate(0, 0) rotate(0deg) scale(1);
+        opacity: 1;
+        filter: drop-shadow(0 0 0 rgba(129, 182, 76, 0));
+      }
+      18% {
+        transform: translate(-10px, -8px) rotate(-2deg) scale(1.01);
+        opacity: 1;
+        filter: drop-shadow(-8px 10px 18px rgba(129, 182, 76, 0.35));
+      }
+      100% {
+        transform: translate(-48px, 125vh) rotate(-18deg) scale(0.9);
+        opacity: 0;
+        filter: drop-shadow(-12px 24px 32px rgba(0, 0, 0, 0.6));
+      }
+    }
+    @keyframes wingReattachRise {
+      0% {
+        transform: translate(-48px, 125vh) rotate(-18deg) scale(0.9);
+        opacity: 0;
+      }
+      72% {
+        transform: translate(3px, -5px) rotate(0.8deg) scale(1.01);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(0, 0) rotate(0deg) scale(1);
+        opacity: 1;
+      }
+    }
+    @keyframes wingDetachFallMobile {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      20% { transform: translateY(-6px) rotate(1.5deg); opacity: 1; filter: drop-shadow(0 8px 16px rgba(129, 182, 76, 0.35)); }
+      100% { transform: translateY(115vh) rotate(10deg); opacity: 0; }
+    }
+    @keyframes wingReattachRiseMobile {
+      0% { transform: translateY(115vh) rotate(10deg); opacity: 0; }
+      100% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    }
+    /* جدا شدن کامل بک‌گراند شطرنجی و سقوط به بیرون از صفحه */
+    @keyframes bgDetachFall {
+      0% {
+        transform: translateY(0) scale(1) rotate(0deg);
+        opacity: 0.2;
+      }
+      20% {
+        transform: translateY(-10px) scale(0.985) rotate(-0.6deg);
+        opacity: 0.24;
+      }
+      100% {
+        transform: translateY(115vh) scale(0.92) rotate(2.5deg);
+        opacity: 0;
+      }
+    }
+    @keyframes bgReattachRise {
+      0% {
+        transform: translateY(115vh) scale(0.92) rotate(2.5deg);
+        opacity: 0;
+      }
+      100% {
+        transform: translateY(0) scale(1) rotate(0deg);
+        opacity: 0.2;
+      }
+    }
+    .bubble-float-slow { animation: bubbleFloat 4.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .bubble-float-fast { animation: bubbleFloat 3.2s ease-in-out infinite 0.6s; transform-box: fill-box; transform-origin: center; }
+    .wing-detached { animation: wingDetachFall 0.95s cubic-bezier(0.32, 0, 0.67, 0.2) forwards; transform-origin: top right; pointer-events: none; }
+    .wing-attached { animation: wingReattachRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; transform-origin: top right; }
+    .wing-detached-mobile { animation: wingDetachFallMobile 0.85s cubic-bezier(0.32, 0, 0.67, 0.2) forwards; transform-origin: top center; pointer-events: none; }
+    .wing-attached-mobile { animation: wingReattachRiseMobile 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; transform-origin: top center; }
+  ">
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes bubbleFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.06); }
+    }
+    /* جدا شدن کامل تکه موج‌دار و بخش باشگاه (سمت چپ) و افتادن آن‌ها به بیرون از صفحه */
+    @keyframes wingDetachFall {
+      0% {
+        transform: translate(0, 0) rotate(0deg) scale(1);
+        opacity: 1;
+        filter: drop-shadow(0 0 0 rgba(129, 182, 76, 0));
+      }
+      18% {
+        transform: translate(-10px, -8px) rotate(-2deg) scale(1.01);
+        opacity: 1;
+        filter: drop-shadow(-8px 10px 18px rgba(129, 182, 76, 0.35));
+      }
+      100% {
+        transform: translate(-48px, 1280px) rotate(-18deg) scale(0.9);
+        opacity: 0;
+        filter: drop-shadow(-12px 24px 32px rgba(0, 0, 0, 0.6));
+      }
+    }
+    @keyframes wingReattachRise {
+      0% {
+        transform: translate(-48px, 1280px) rotate(-18deg) scale(0.9);
+        opacity: 0;
+      }
+      72% {
+        transform: translate(3px, -5px) rotate(0.8deg) scale(1.01);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(0, 0) rotate(0deg) scale(1);
+        opacity: 1;
+      }
+    }
+    @keyframes wingDetachFallMobile {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      20% { transform: translateY(-6px) rotate(1.5deg); opacity: 1; filter: drop-shadow(0 8px 16px rgba(129, 182, 76, 0.35)); }
+      100% { transform: translateY(1177px) rotate(10deg); opacity: 0; }
+    }
+    @keyframes wingReattachRiseMobile {
+      0% { transform: translateY(1177px) rotate(10deg); opacity: 0; }
+      100% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    }
+    /* جدا شدن کامل بک‌گراند شطرنجی و سقوط به بیرون از صفحه */
+    @keyframes bgDetachFall {
+      0% {
+        transform: translateY(0) scale(1) rotate(0deg);
+        opacity: 0.2;
+      }
+      20% {
+        transform: translateY(-10px) scale(0.985) rotate(-0.6deg);
+        opacity: 0.24;
+      }
+      100% {
+        transform: translateY(1177px) scale(0.92) rotate(2.5deg);
+        opacity: 0;
+      }
+    }
+    @keyframes bgReattachRise {
+      0% {
+        transform: translateY(1177px) scale(0.92) rotate(2.5deg);
+        opacity: 0;
+      }
+      100% {
+        transform: translateY(0) scale(1) rotate(0deg);
+        opacity: 0.2;
+      }
+    }
+    .bubble-float-slow { animation: bubbleFloat 4.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .bubble-float-fast { animation: bubbleFloat 3.2s ease-in-out infinite 0.6s; transform-box: fill-box; transform-origin: center; }
+    .wing-detached { animation: wingDetachFall 0.95s cubic-bezier(0.32, 0, 0.67, 0.2) forwards; transform-origin: top right; pointer-events: none; }
+    .wing-attached { animation: wingReattachRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; transform-origin: top right; }
+    .wing-detached-mobile { animation: wingDetachFallMobile 0.85s cubic-bezier(0.32, 0, 0.67, 0.2) forwards; transform-origin: top center; pointer-events: none; }
+    .wing-attached-mobile { animation: wingReattachRiseMobile 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; transform-origin: top center; }
+  </style>
+<link href="/static/theme.css" rel="stylesheet"/><link href="/static/site.css" rel="stylesheet"/><script defer="" src="/static/site.js"></script><script defer="" src="/static/auth.js"></script><link href="/static/fonts.css" rel="stylesheet"></head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased overflow-x-hidden">
+<div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<!-- هدر مینیمال صفحه ورود -->
+<header aria-label="نوار بالای صفحه ورود" class="relative z-20 bg-dark-surface-container-low border-b border-dark-outline-variant shrink-0">
+<div class="max-w-5xl mx-auto px-3 sm:px-gutter-md lg:px-page-margin h-14 sm:h-16 flex items-center justify-between gap-gutter-sm">
+<a class="inline-flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-DEFAULT bg-dark-surface-container border border-dark-primary border-b-2 hover:bg-dark-surface-container-high transition-colors duration-state-change" href="/">
+<span aria-hidden="true" class="w-8 h-8 rounded-sm bg-dark-primary-container text-dark-on-primary-container border border-dark-primary flex items-center justify-center shrink-0">
+<svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24" width="18">
+<path d="M6 20h12"></path>
+<path d="M8 20v-3l1-8h6l1 8v3"></path>
+<path d="M7 9V5h2v2h2V5h2v2h2V5h2v4"></path>
+</svg>
+</span>
+<span class="font-display text-title-md text-dark-on-surface">رخ شو</span>
+</a>
+<a class="inline-flex items-center gap-gutter-xs font-label text-label-sm sm:text-label-md text-dark-on-surface-variant hover:text-dark-primary transition-colors duration-state-change" href="/">
+<span aria-hidden="true" class="material-symbols-outlined text-[16px]">arrow_forward</span>
+<span>بازگشت به صفحه اصلی</span>
+</a>
+</div>
+</header>
+<!-- کارت مرکزی ورود و ثبت‌نام با قابلیت اسکرول طبیعی در همه صفحات -->
+{% include 'notice.html' %}<main class="relative flex-1 w-full px-3 sm:px-gutter-md lg:px-page-margin py-gutter-md sm:py-gutter-lg lg:py-gutter-xl flex items-start md:items-center justify-center overflow-y-auto overflow-x-hidden">
+<!-- الگوی هندسی شطرنجی دو بعدی ظریف در پس‌زمینه (همیشه ثابت تا پس از افتادن سمت چپ، شطرنجی پشتش نمایان شود) -->
+<div aria-hidden="true" class="pointer-events-none fixed inset-0 opacity-25 flex items-center justify-center" id="auth-bg-layer">
+<svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="64" id="chess-bg-pattern" patternunits="userSpaceOnUse" width="64">
+<rect fill="#383531" height="32" opacity="0.5" width="32" x="0" y="0"></rect>
+<rect fill="#383531" height="32" opacity="0.5" width="32" x="32" y="32"></rect>
+<path d="M64 0 L0 0 0 64" fill="none" stroke="#45423E" stroke-width="0.75"></path>
+</pattern>
+</defs>
+<rect fill="url(#chess-bg-pattern)" height="100%" width="100%"></rect>
+</svg>
+</div>
+<!-- چیدمان دو نیمه کارت: نیمه راست ثابت می‌ماند و نیمه چپ از لبه موج‌دار بریده و به پایین می‌افتد -->
+<section aria-label="فرم ورود و ثبت‌نام" class="relative z-10 max-w-5xl w-full my-auto grid grid-cols-1 md:grid-cols-[1.15fr_0.85fr] items-stretch" id="auth-outer-frame">
+<!-- نیمه راست کارت (فرم ورود و ثبت‌نام که ثابت می‌ماند و لبه موج‌دار سمت چپش حفظ می‌شود) -->
+<div class="relative z-10 p-2 sm:p-gutter-sm md:pl-0 rounded-t-xl md:rounded-t-none md:rounded-r-xl bg-dark-surface-container-lowest border border-dark-outline-variant md:border-l-0 min-w-0" id="auth-right-wing">
+<!-- تزئین گوشه‌های راست قاب -->
+<span aria-hidden="true" class="hidden sm:block absolute -top-1.5 -right-1.5 w-4 h-4 border-t-2 border-r-2 border-dark-primary rounded-tr-sm z-20"></span>
+<span aria-hidden="true" class="hidden sm:block absolute -bottom-1.5 -right-1.5 w-4 h-4 border-b-2 border-r-2 border-dark-primary rounded-br-sm z-20"></span>
+<!-- لبه موج‌دار سمت چپ نیمه راست (پس از افتادن نیمه چپ، این لبه موج‌دار روی کارت باقی می‌ماند) -->
+<div aria-hidden="true" class="hidden md:block absolute top-0 bottom-0 -left-7 w-7 pointer-events-none z-10">
+<svg class="w-full h-full block" preserveaspectratio="none" viewbox="0 0 28 560">
+<path d="M28,0 L14,0 C2,45 24,92 8,140 C-4,185 22,225 14,278 C6,332 -4,368 12,424 C24,468 18,516 14,560 L28,560 Z" fill="#21201D"></path>
+<path d="M14,0 C2,45 24,92 8,140 C-4,185 22,225 14,278 C6,332 -4,368 12,424 C24,468 18,516 14,560" fill="none" stroke="#81B64C" stroke-opacity="0.7" stroke-width="1.8"></path>
+</svg>
+</div>
+<!-- بدنه فرم -->
+<div class="h-full rounded-t-lg md:rounded-t-none md:rounded-r-lg bg-dark-surface-container-low border border-dark-outline-variant md:border-l-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-md sm:gap-gutter-lg min-w-0">
+<!-- سوییچ بین ورود و ثبت‌نام -->
+<div aria-label="انتخاب حالت ورود یا ثبت‌نام" class="grid grid-cols-2 gap-gutter-xs rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant p-gutter-xs" role="tablist">
+<button aria-selected="true" class="rounded-sm bg-dark-primary-container text-dark-on-primary-container py-gutter-xs font-label text-label-md sm:text-label-lg transition-colors duration-state-change" id="tab-login" role="tab" type="button">
+                ورود به حساب
+              </button>
+<button aria-selected="false" class="rounded-sm text-dark-on-surface-variant hover:text-dark-on-surface py-gutter-xs font-label text-label-md sm:text-label-lg transition-colors duration-state-change" id="tab-register" role="tab" type="button">
+                ساخت حساب جدید
+              </button>
+</div>
+<!-- پنل ورود -->
+<form class="flex flex-col gap-gutter-md" id="panel-login" method="post">{% include 'csrf.html' %}
+<div class="flex flex-col gap-gutter-xs">
+<h1 class="font-headline text-title-lg sm:text-headline-md text-dark-on-surface">خوش آمدید</h1>
+<p class="font-body text-body-sm text-dark-on-surface-variant">برای دسترسی به تحلیل‌های شخصی و پروفایل خود وارد شوید.</p>
+</div>
+<div class="flex flex-col gap-gutter-xs">
+<label class="font-label text-label-md text-dark-on-surface" for="login-email">نشانی Gmail</label>
+<input class="w-full rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-0" dir="ltr" id="login-email" name="email" placeholder="name@gmail.com" required="" type="email"/>
+</div>
+<div class="flex flex-col gap-gutter-xs">
+<div class="flex items-center justify-between gap-2">
+<label class="font-label text-label-md text-dark-on-surface" for="login-password">رمز عبور</label><button class="font-label text-label-sm text-dark-primary" title="بازیابی رمز هنوز فعال نیست" type="button" disabled>فراموشی رمز عبور؟</button>
+
+</div>
+<div class="relative flex items-center">
+<input class="w-full rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant px-gutter-md py-gutter-sm pl-10 font-body text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-0" dir="ltr" id="login-password" maxlength="128" minlength="10" name="password" placeholder="رمز مخصوص رخ شو، حداقل ۱۰ نویسه" required="" type="password"/>
+<button aria-label="نمایش رمز عبور" class="absolute left-3 text-dark-on-surface-variant hover:text-dark-on-surface" id="toggle-login-pass" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</div>
+</div>
+<label class="inline-flex items-center gap-gutter-xs cursor-pointer">
+<input class="rounded-sm bg-dark-surface-container-lowest border-dark-outline-variant text-dark-primary focus:ring-0" name="remember" type="checkbox"/>
+<span class="font-body text-body-sm text-dark-on-surface-variant">مرا در این دستگاه به خاطر بسپار</span>
+</label>
+<button class="w-full rounded-DEFAULT bg-dark-primary-container hover:bg-dark-primary text-dark-on-primary-container hover:text-dark-on-primary border-b-2 border-dark-primary py-gutter-sm font-label text-label-lg text-center transition-colors duration-state-change" type="submit">
+                ورود به رخ شو
+              </button>
+<!-- ورود با سرویس‌های دیگر -->
+<div class="flex items-center gap-gutter-sm">
+<span class="flex-1 h-px bg-dark-outline-variant"></span>
+<span class="font-body text-body-sm text-dark-on-surface-variant">ورود خارجی غیرفعال است</span>
+<span class="flex-1 h-px bg-dark-outline-variant"></span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+<button class="rounded-DEFAULT bg-dark-surface-container hover:bg-dark-surface-container-high border border-dark-outline-variant py-gutter-xs px-gutter-sm font-label text-label-md text-dark-on-surface inline-flex items-center justify-center gap-gutter-xs" disabled="" title="غیرفعال" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[18px] text-dark-on-surface">account_circle</span>
+<span>حساب Google</span>
+</button>
+<button class="rounded-DEFAULT bg-dark-surface-container hover:bg-dark-surface-container-high border border-dark-outline-variant py-gutter-xs px-gutter-sm font-label text-label-md text-dark-on-surface inline-flex items-center justify-center gap-gutter-xs" disabled="" title="غیرفعال" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[18px] text-dark-primary">extension</span>
+<span>اتصال Lichess</span>
+</button>
+</div>
+</form>
+<!-- پنل ثبت‌نام -->
+<form class="hidden flex flex-col gap-gutter-md" id="panel-register" method="post">{% include 'csrf.html' %}
+<div class="flex flex-col gap-gutter-xs">
+<h1 class="font-headline text-title-lg sm:text-headline-md text-dark-on-surface">ساخت حساب کاربری</h1>
+<p class="font-body text-body-sm text-dark-on-surface-variant">رایگان عضو شوید و تا سه اکانت Chess.com خود را برای تحلیل با Stockfish متصل کنید.</p>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+<div class="flex flex-col gap-gutter-xs">
+<label class="font-label text-label-md text-dark-on-surface" for="reg-name">نام و نام خانوادگی</label>
+<input class="w-full rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-0" id="reg-name" name="name" placeholder="مثلاً آرش کریمی" required="" type="text"/>
+</div>
+<div class="flex flex-col gap-gutter-xs">
+<label class="font-label text-label-md text-dark-on-surface" for="reg-email">نشانی Gmail</label>
+<input class="w-full rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-0" dir="ltr" id="reg-email" name="email" placeholder="name@gmail.com" required="" type="email"/>
+</div>
+</div>
+<div class="flex flex-col gap-gutter-xs">
+<label class="font-label text-label-md text-dark-on-surface" for="reg-password">رمز عبور</label>
+<div class="relative flex items-center">
+<input class="w-full rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant px-gutter-md py-gutter-sm pl-10 font-body text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-0" dir="ltr" id="reg-password" maxlength="128" minlength="10" name="password" placeholder="رمز مخصوص رخ شو، حداقل ۱۰ نویسه" required="" type="password"/>
+<button aria-label="نمایش رمز عبور" class="absolute left-3 text-dark-on-surface-variant hover:text-dark-on-surface" id="toggle-reg-pass" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</div>
+</div>
+<!-- ۳ فیلد اتصال اکانت‌های Chess.com (فقط اولی الزامی) -->
+<div class="rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant p-gutter-sm sm:p-gutter-md flex flex-col gap-gutter-sm">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<span class="font-label text-label-md text-dark-on-surface flex items-center gap-1.5">
+<span aria-hidden="true" class="material-symbols-outlined text-[18px] text-dark-primary">sports_esports</span>
+<span>نام کاربری اکانت‌های Chess.com</span>
+</span>
+<span class="font-body text-body-sm text-dark-on-surface-variant">حداقل ۱ اکانت الزامی</span>
+</div>
+<div class="flex flex-col gap-gutter-xs">
+<div class="flex items-center justify-between">
+<label class="font-label text-label-sm text-dark-on-surface" for="reg-chess-1">اکانت اول Chess.com</label>
+<span class="rounded-sm bg-dark-primary-container text-dark-on-primary-container px-1.5 py-0.5 font-label text-[11px]">الزامی *</span>
+</div>
+<input class="w-full rounded-DEFAULT bg-dark-surface-container border border-dark-outline-variant px-gutter-sm py-gutter-xs font-mono text-body-sm text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-0" dir="ltr" id="reg-chess-1" name="chess1" placeholder="مثلاً arash_k94" required="" type="text"/>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-xs">
+<div class="flex flex-col gap-gutter-xs">
+<div class="flex items-center justify-between">
+<label class="font-label text-label-sm text-dark-on-surface-variant" for="reg-chess-2">اکانت دوم Chess.com</label>
+<span class="font-label text-[11px] text-dark-on-surface-variant">اختیاری</span>
+</div>
+<input class="w-full rounded-DEFAULT bg-dark-surface-container border border-dark-outline-variant px-gutter-sm py-gutter-xs font-mono text-body-sm text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-0" dir="ltr" id="reg-chess-2" name="chess2" placeholder="نام کاربری دوم" type="text"/>
+</div>
+<div class="flex flex-col gap-gutter-xs">
+<div class="flex items-center justify-between">
+<label class="font-label text-label-sm text-dark-on-surface-variant" for="reg-chess-3">اکانت سوم Chess.com</label>
+<span class="font-label text-[11px] text-dark-on-surface-variant">اختیاری</span>
+</div>
+<input class="w-full rounded-DEFAULT bg-dark-surface-container border border-dark-outline-variant px-gutter-sm py-gutter-xs font-mono text-body-sm text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-0" dir="ltr" id="reg-chess-3" name="chess3" placeholder="نام کاربری سوم" type="text"/>
+</div>
+</div>
+<p class="hidden font-body text-body-sm text-dark-error" id="reg-chess-error" role="alert">
+                  وارد کردن نام کاربری اکانت اول Chess.com الزامی است.
+                </p>
+</div>
+<button class="w-full rounded-DEFAULT bg-dark-primary-container hover:bg-dark-primary text-dark-on-primary-container hover:text-dark-on-primary border-b-2 border-dark-primary py-gutter-sm font-label text-label-lg text-center transition-colors duration-state-change" name="action" type="submit" value="register">
+                ایجاد حساب رایگان
+              </button>
+</form>
+</div>
+</div>
+<!-- نیمه چپ کارت (کادر چپ + گوشه‌ها + جداکننده موج‌دار + باشگاه): هنگام ثبت‌نام کامل بریده و به پایین می‌افتد و بک‌گراند شطرنجی پشتش نمایان می‌شود -->
+<div class="relative z-20 p-2 sm:p-gutter-sm md:pr-0 rounded-b-xl md:rounded-b-none md:rounded-l-xl bg-dark-surface-container-lowest border border-dark-outline-variant md:border-r-0 min-w-0" id="auth-left-wing">
+<!-- تزئین گوشه‌های چپ قاب (همراه همین نیمه جدا شده و می‌افتند) -->
+<span aria-hidden="true" class="hidden sm:block absolute -top-1.5 -left-1.5 w-4 h-4 border-t-2 border-l-2 border-dark-primary rounded-tl-sm z-20"></span>
+<span aria-hidden="true" class="hidden sm:block absolute -bottom-1.5 -left-1.5 w-4 h-4 border-b-2 border-l-2 border-dark-primary rounded-bl-sm z-20"></span>
+<div class="h-full rounded-b-lg md:rounded-b-none md:rounded-l-lg bg-dark-surface-container-lowest border border-dark-outline-variant md:border-r-0 grid grid-cols-1 md:grid-cols-[56px_1fr] min-w-0 overflow-hidden">
+<!-- جداکننده حبابی و موج‌دار افقی برای موبایل -->
+<div aria-hidden="true" class="md:hidden relative h-10 bg-dark-surface-container-lowest select-none pointer-events-none">
+<svg class="w-full h-full block" id="auth-bubble-divider-mobile" preserveaspectratio="none" viewbox="0 0 360 40">
+<path d="M0,0 L360,0 L360,18 C300,34 240,8 180,22 C120,36 60,10 0,24 Z" fill="#21201D"></path>
+<path d="M0,24 C60,10 120,36 180,22 C240,8 300,34 360,18" fill="none" stroke="#81B64C" stroke-opacity="0.65" stroke-width="1.6"></path>
+<circle class="bubble-float-slow" cx="54" cy="14" fill="#81B64C" opacity="0.7" r="3.5"></circle>
+<circle class="bubble-float-fast" cx="192" cy="12" fill="#383531" r="4.5" stroke="#81B64C" stroke-width="1"></circle>
+<circle class="bubble-float-slow" cx="305" cy="16" fill="#81B64C" opacity="0.8" r="3"></circle>
+</svg>
+</div>
+<!-- جداکننده حبابی (Bubbly) دو بعدی دسکتاپ -->
+<div aria-hidden="true" class="hidden md:block relative bg-dark-surface-container-lowest select-none pointer-events-none">
+<svg class="w-full h-full block" id="auth-bubble-divider" preserveaspectratio="none" viewbox="0 0 56 560">
+<!-- لایه پس‌زمینه حبابی نرم -->
+<path d="M0,0 L24,0 C42,45 50,92 26,140 C6,185 44,225 38,278 C32,332 4,368 28,424 C48,468 36,516 22,560 L0,560 Z" fill="#383531" opacity="0.65"></path>
+<!-- موج حبابی متصل به لبه برش -->
+<path d="M0,0 L12,0 C34,42 40,88 18,138 C-2,184 36,232 30,282 C24,334 -4,374 20,428 C38,472 28,518 12,560 L0,560 Z" fill="#21201D"></path>
+<path d="M12,0 C34,42 40,88 18,138 C-2,184 36,232 30,282 C24,334 -4,374 20,428 C38,472 28,518 12,560" fill="none" stroke="#81B64C" stroke-opacity="0.65" stroke-width="1.8"></path>
+<!-- حباب‌های شناور داینامیک دو بعدی -->
+<circle class="bubble-float-slow" cx="38" cy="94" fill="#383531" r="6.5" stroke="#45423E" stroke-width="1.2"></circle>
+<circle class="bubble-float-fast" cx="44" cy="116" fill="#81B64C" r="3.5"></circle>
+<circle class="bubble-float-fast" cx="18" cy="212" fill="#21201D" r="4.5" stroke="#81B64C" stroke-width="1.4"></circle>
+<circle class="bubble-float-slow" cx="40" cy="284" fill="#383531" r="8" stroke="#45423E" stroke-width="1.2"></circle>
+<circle class="bubble-float-slow" cx="14" cy="376" fill="#81B64C" opacity="0.85" r="5.5"></circle>
+<circle class="bubble-float-fast" cx="38" cy="456" fill="#383531" r="7" stroke="#45423E" stroke-width="1.2"></circle>
+<circle class="bubble-float-slow" cx="28" cy="492" fill="#81B64C" r="3.5"></circle>
+</svg>
+</div>
+<!-- ستون معرفی امکانات باشگاه -->
+<aside aria-label="مزایای عضویت در باشگاه رخ شو" class="bg-dark-surface-container-lowest p-gutter-md sm:p-gutter-lg flex flex-col justify-between gap-gutter-md min-w-0">
+<div class="flex flex-col justify-between gap-gutter-md h-full" id="aside-club-info">
+<div class="flex flex-col gap-gutter-md">
+<img alt="صفحه شطرنج باشگاه رخ شو" class="w-full h-40 sm:h-44 object-cover rounded-lg border border-dark-outline-variant" src="/static/club.svg"/>
+<div class="flex flex-col gap-gutter-xs">
+<h2 class="font-title text-title-md sm:text-title-lg text-dark-on-surface">باشگاه و تحلیل یکپارچه شطرنج</h2>
+<p class="font-body text-body-sm text-dark-on-surface-variant text-pretty">
+                      بازی‌های عمومی خود را از Chess.com وارد کنید و در یک محیط فارسی دقیق بررسی کنید.
+                    </p>
+</div>
+<ul class="flex flex-col gap-gutter-sm">
+<li class="flex items-center gap-gutter-xs font-body text-body-sm text-dark-on-surface">
+<span aria-hidden="true" class="material-symbols-outlined text-[18px] text-dark-primary shrink-0">check_circle</span>
+<span>تحلیل عمیق با موتور Stockfish پس از نصب</span>
+</li>
+<li class="flex items-center gap-gutter-xs font-body text-body-sm text-dark-on-surface">
+<span aria-hidden="true" class="material-symbols-outlined text-[18px] text-dark-primary shrink-0">check_circle</span>
+<span>پشتیبانی از اتصال هم‌زمان تا ۳ اکانت Chess.com</span>
+</li>
+<li class="flex items-center gap-gutter-xs font-body text-body-sm text-dark-on-surface">
+<span aria-hidden="true" class="material-symbols-outlined text-[18px] text-dark-primary shrink-0">check_circle</span>
+<span>مرور اشتباهات، آرشیو شخصی و مسابقات روز</span>
+</li>
+</ul>
+</div>
+<div class="rounded-DEFAULT bg-dark-surface-container border border-dark-outline-variant p-gutter-sm flex items-center justify-between">
+<span class="font-body text-body-sm text-dark-on-surface-variant">اعضای فعال باشگاه</span>
+<span class="font-mono text-label-md text-dark-primary tabular-nums" dir="ltr">—</span>
+</div>
+</div>
+</aside>
+</div>
+</div>
+</section>
+</main>
+</div>
+
+</body></html>

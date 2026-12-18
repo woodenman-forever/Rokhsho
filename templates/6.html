@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html class="dark" dir="rtl" lang="fa"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>رخ شو — محیط یکپارچه تحلیل بازی شطرنج با Stockfish</title>
+<meta content="تحلیل دقیق بازی‌های شطرنج با موتور Stockfish 17 NNUE، تنظیم عمق موتور، بررسی شاخه‌های بیشترین برتری، نمودار ارزیابی و مرور اشتباهات." name="description"/>
+<meta content="تحلیل بازی شطرنج, Stockfish 17, نمودار ارزیابی شطرنج, بررسی اشتباهات شطرنج, PGN, رخ شو" name="keywords"/>
+<meta content="index, follow" name="robots"/>
+<meta content="#181715" name="theme-color"/>
+
+<meta content="website" property="og:type"/>
+<meta content="fa_IR" property="og:locale"/>
+<meta content="رخ شو" property="og:site_name"/>
+<meta content="تحلیل بازی شطرنج با Stockfish — رخ شو" property="og:title"/>
+<meta content="تحلیل عمیق حرکات، شاخه‌های پیشنهادی و اشتباهات بازی‌های شطرنج با Stockfish." property="og:description"/>
+
+<meta content="summary" name="twitter:card"/>
+<meta content="تحلیل بازی شطرنج — رخ شو" name="twitter:title"/>
+<meta content="بررسی دقیق بازی‌های شطرنج با موتور Stockfish و نمودار ارزیابی." name="twitter:description"/>
+
+
+
+
+
+<style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+<link href="/static/theme.css" rel="stylesheet"/><link href="/static/site.css" rel="stylesheet"/><link href="/static/fonts.css" rel="stylesheet"/><script defer="" src="/static/site.js"></script><script defer="" src="/static/pieces.js"></script><script defer="" src="/static/board.js"></script></head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased overflow-x-hidden" data-screen="6" data-sync="{{ '1' if busy else '0' }}">{% include 'notice.html' %}
+<div class="min-h-[1024px] flex flex-col w-full max-w-full" data-stitch-vh="min-h-[1024px]===min-h-screen"><header aria-label="ناوبری اصلی" class="sticky top-0 z-30 bg-dark-surface-container-low border-b border-dark-outline-variant w-full">
+<div class="flex justify-between items-center w-full px-3 lg:px-5 py-1.5 gap-3">
+<div class="flex items-center gap-4 lg:gap-5">
+<a class="flex items-center gap-2 text-dark-on-surface hover:opacity-90 transition-opacity shrink-0" href="/">
+<span aria-hidden="true" class="w-7 h-7 rounded-DEFAULT bg-dark-primary-container text-dark-on-primary-container border border-dark-primary flex items-center justify-center shrink-0">
+<svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24" width="16">
+<path d="M6 20h12"></path><path d="M8 20v-3l1-8h6l1 8v3"></path><path d="M7 9V5h2v2h2V5h2v2h2V5h2v4"></path>
+</svg>
+</span>
+<span class="font-display text-title-md text-dark-on-surface leading-none tracking-tight">رخ شو</span>
+</a>
+<button aria-controls="main-nav" aria-expanded="false" aria-label="منوی اصلی" class="material-symbols-outlined" id="mobile-menu" type="button">menu</button><nav aria-label="منوی اصلی" class="hidden md:flex items-center gap-2 lg:gap-3" id="main-nav">
+<a class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface px-1.5 py-1 rounded-DEFAULT transition-colors" href="/">خانه</a>
+<a aria-current="page" class="font-label text-label-md text-dark-primary border-b-2 border-dark-primary pb-0.5 px-1.5 py-1 transition-colors" href="/analysis">تحلیل بازی</a>
+<a class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface px-1.5 py-1 rounded-DEFAULT transition-colors" href="/board">بورد آزاد</a>
+<a class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface px-1.5 py-1 rounded-DEFAULT transition-colors" href="/analysis?mode=mistakes">مرور اشتباهات</a>
+<a class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface px-1.5 py-1 rounded-DEFAULT transition-colors" href="/explore">اکسپلور</a>
+<a class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface px-1.5 py-1 rounded-DEFAULT transition-colors" href="/archive">آرشیو خود</a>
+<a class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface px-1.5 py-1 rounded-DEFAULT transition-colors" href="/events">مسابقات</a>
+</nav>
+</div>
+<form action="/explore" class="hidden lg:flex items-center relative flex-1 max-w-xs">
+<span aria-hidden="true" class="material-symbols-outlined text-[16px] text-dark-on-surface-variant absolute right-2.5 pointer-events-none">search</span>
+<input aria-label="جست‌وجوی بازیکن، گشایش یا مسابقه" class="w-full h-8 bg-dark-surface-container-lowest border border-dark-outline-variant focus:border-dark-primary focus:ring-0 rounded-lg pr-8 pl-3 font-body text-body-sm text-dark-on-surface placeholder:text-dark-on-surface-variant transition-colors" name="q" placeholder="جست‌وجو در بازی، بازیکن، ECO..." type="search"/>
+</form>
+<div class="flex items-center gap-2 shrink-0">
+<a class="bg-dark-primary-container hover:bg-dark-primary text-dark-on-primary-container hover:text-dark-on-primary font-label text-label-md px-2.5 py-1 rounded-DEFAULT flex items-center gap-1 transition-colors" href="/analysis">
+<span aria-hidden="true" class="material-symbols-outlined text-[15px]">add_circle</span>
+<span class="hidden sm:inline">تحلیل بازی جدید</span>
+</a>
+<div class="relative shrink-0">
+<button class="flex items-center gap-1.5 bg-dark-surface-container hover:bg-dark-surface-container-high border border-dark-outline-variant rounded-full p-0.5 pl-2 transition-colors" id="menu" type="button">
+<img alt="حساب" class="w-6 h-6 rounded-full object-cover shrink-0" src="/piece/N"/>
+<span class="hidden sm:inline font-label text-label-sm text-dark-on-surface">{{ display }}</span>
+<span class="hidden sm:inline font-mono text-label-sm text-dark-primary tabular-nums" dir="ltr">{{rating}}</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[15px] text-dark-on-surface-variant">expand_more</span>
+</button>
+<div class="hidden absolute left-0 mt-1.5 w-44 bg-dark-surface-container border border-dark-outline-variant rounded-lg py-1 z-40 shadow-xl">
+<a class="flex items-center gap-2 px-3 py-1.5 font-label text-label-sm text-dark-on-surface hover:bg-dark-surface-container-high" href="/profile"><span aria-hidden="true" class="material-symbols-outlined text-[15px] text-dark-on-surface-variant">person</span><span>پروفایل کاربری</span></a>
+<a class="flex items-center gap-2 px-3 py-1.5 font-label text-label-sm text-dark-on-surface hover:bg-dark-surface-container-high" href="/archive"><span aria-hidden="true" class="material-symbols-outlined text-[15px] text-dark-on-surface-variant">folder_open</span><span>بازی‌های من</span></a>
+<a class="flex items-center gap-2 px-3 py-1.5 font-label text-label-sm text-dark-on-surface hover:bg-dark-surface-container-high" href="/profile"><span aria-hidden="true" class="material-symbols-outlined text-[15px] text-dark-on-surface-variant">settings</span><span>تنظیمات</span></a>
+<div class="my-1 border-t border-dark-outline-variant"></div>
+<button class="flex items-center gap-2 px-3 py-1.5 font-label text-label-sm text-dark-error hover:bg-dark-surface-container-high" form="logout"><span aria-hidden="true" class="material-symbols-outlined text-[15px]">logout</span><span>خروج</span></button>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- منوی بالای صفحه -->
+
+<!-- بدنه اصلی دو‌بخشی: سایدبار خلاصه حرکات + فضای کاری ۳ ستونه -->
+<div class="flex flex-1 min-h-0 w-full min-w-0">
+<!-- سایدبار راست: خلاصه حرکت سفید - سیاه و ناوبری -->
+<aside aria-label="خلاصه حرکات و ناوبری" class="hidden md:flex bg-dark-surface-container-low border-l border-dark-outline-variant flex-col w-48 lg:w-52 p-2.5 shrink-0 justify-between gap-2.5">
+<div class="flex flex-col gap-2.5">
+<!-- کارت خلاصه حرکت سفید - سیاه -->
+<div class="flex flex-col bg-dark-surface-container border border-dark-outline-variant rounded-lg p-2 gap-1.5">
+<div class="grid grid-cols-12 items-center border-b border-dark-outline-variant pb-1">
+<span class="col-span-6 font-label text-label-sm text-dark-on-surface">خلاصه حرکت</span>
+<span class="col-span-3 text-center font-label text-label-sm text-dark-on-surface">سفید</span>
+<span class="col-span-3 text-center font-label text-label-sm text-dark-on-surface-variant">سیاه</span>
+</div>
+<div class="flex flex-col gap-1.5">
+<div class="grid grid-cols-12 items-center">
+<div class="col-span-6 flex items-center gap-1.5">
+<span class="w-5 h-5 rounded-full bg-dark-primary-container text-dark-on-primary-container font-mono text-[11px] flex items-center justify-center shrink-0" dir="ltr">!!</span>
+<span class="font-body text-label-sm text-dark-on-surface truncate">درخشان</span>
+</div>
+<span data-summary class="col-span-3 text-center font-mono text-label-sm text-dark-primary tabular-nums" dir="ltr">—</span>
+<span data-summary class="col-span-3 text-center font-mono text-label-sm text-dark-on-surface-variant tabular-nums" dir="ltr">—</span>
+</div>
+<div class="grid grid-cols-12 items-center">
+<div class="col-span-6 flex items-center gap-1.5">
+<span class="w-5 h-5 rounded-full bg-dark-surface-container-lowest border border-dark-primary text-dark-primary font-mono text-[11px] flex items-center justify-center shrink-0">✓</span>
+<span class="font-body text-label-sm text-dark-on-surface truncate">عالی</span>
+</div>
+<span data-summary class="col-span-3 text-center font-mono text-label-sm text-dark-primary tabular-nums" dir="ltr">—</span>
+<span data-summary class="col-span-3 text-center font-mono text-label-sm text-dark-on-surface-variant tabular-nums" dir="ltr">—</span>
+</div>
+<div class="grid grid-cols-12 items-center">
+<div class="col-span-6 flex items-center gap-1.5">
+<span class="w-5 h-5 rounded-full bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface font-mono text-[11px] flex items-center justify-center shrink-0">✓</span>
+<span class="font-body text-label-sm text-dark-on-surface truncate">بهترین</span>
+</div>
+<span data-summary class="col-span-3 text-center font-mono text-label-sm text-dark-on-surface tabular-nums" dir="ltr">—</span>
+<span data-summary class="col-span-3 text-center font-mono text-label-sm text-dark-on-surface-variant tabular-nums" dir="ltr">—</span>
+</div>
+<div class="grid grid-cols-12 items-center">
+<div class="col-span-6 flex items-center gap-1.5">
+<span class="w-5 h-5 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-mono text-[11px] flex items-center justify-center shrink-0" dir="ltr">?!</span>
+<span class="font-body text-label-sm text-dark-on-surface truncate">غیردقیق</span>
+</div>
+<span data-summary class="col-span-3 text-center font-mono text-label-sm text-dark-secondary tabular-nums" dir="ltr">—</span>
+<span data-summary class="col-span-3 text-center font-mono text-label-sm text-dark-on-surface-variant tabular-nums" dir="ltr">—</span>
+</div>
+<div class="grid grid-cols-12 items-center">
+<div class="col-span-6 flex items-center gap-1.5">
+<span class="w-5 h-5 rounded-full bg-dark-tertiary-container text-dark-on-tertiary-container font-mono text-[11px] flex items-center justify-center shrink-0" dir="ltr">?</span>
+<span class="font-body text-label-sm text-dark-on-surface truncate">اشتباه</span>
+</div>
+<span data-summary class="col-span-3 text-center font-mono text-label-sm text-dark-on-surface-variant tabular-nums" dir="ltr">—</span>
+<span data-summary class="col-span-3 text-center font-mono text-label-sm text-dark-error tabular-nums" dir="ltr">—</span>
+</div>
+<div class="grid grid-cols-12 items-center">
+<div class="col-span-6 flex items-center gap-1.5">
+<span class="w-5 h-5 rounded-full bg-dark-error-container text-dark-on-error-container font-mono text-[11px] flex items-center justify-center shrink-0" dir="ltr">??</span>
+<span class="font-body text-label-sm text-dark-on-surface truncate">فاحش</span>
+</div>
+<span data-summary class="col-span-3 text-center font-mono text-label-sm text-dark-on-surface-variant tabular-nums" dir="ltr">—</span>
+<span data-summary class="col-span-3 text-center font-mono text-label-sm text-dark-error tabular-nums" dir="ltr">—</span>
+</div>
+</div>
+</div>
+<!-- گشایش و بازی مشابه -->
+<div class="rounded-lg bg-dark-surface-container border border-dark-outline-variant p-2 flex flex-col gap-1">
+<div class="flex items-center justify-between gap-1">
+<span class="font-label text-label-sm text-dark-on-surface">{{game.opening if game and game.opening else 'گشایش'}}</span>
+<span class="font-mono text-label-sm text-dark-primary" dir="ltr">{{game.eco if game else '—'}}</span>
+</div>
+<span class="font-body text-label-sm text-dark-on-surface-variant"><span id="opening-line" class="font-mono" dir="ltr">—</span></span>
+<div class="pt-1 mt-1 border-t border-dark-outline-variant flex items-center justify-between gap-1">
+<span class="font-body text-label-sm text-dark-on-surface-variant truncate">بازی‌های عمومی</span>
+<a class="font-label text-label-sm text-dark-primary hover:underline shrink-0" href="/explore">مشاهده</a>
+</div>
+</div>
+</div>
+<!-- ناوبری پایین سایدبار -->
+<nav aria-label="ناوبری سریع ابزارها" class="flex flex-col gap-1 bg-dark-surface-container border border-dark-outline-variant rounded-lg p-1.5 mt-auto">
+<a class="flex items-center gap-2 px-2 py-1 rounded-sm font-label text-label-sm text-dark-primary border-r-2 border-dark-primary bg-dark-surface-container-low" href="/analysis">
+<span aria-hidden="true" class="material-symbols-outlined text-[16px]">analytics</span>
+<span>تحلیل بازی</span>
+</a>
+<a class="flex items-center gap-2 px-2 py-1 rounded-sm font-label text-label-sm text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface transition-colors duration-state-change" href="#coach-chat-form">
+<span aria-hidden="true" class="material-symbols-outlined text-[16px]">psychology</span>
+<span>مربی هوشمند</span>
+</a>
+<a class="flex items-center gap-2 px-2 py-1 rounded-sm font-label text-label-sm text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface transition-colors duration-state-change" href="/board">
+<span aria-hidden="true" class="material-symbols-outlined text-[16px]">grid_on</span>
+<span>بورد آزاد</span>
+</a>
+<a class="flex items-center gap-2 px-2 py-1 rounded-sm font-label text-label-sm text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface transition-colors duration-state-change" href="/profile">
+<span aria-hidden="true" class="material-symbols-outlined text-[16px]">settings</span>
+<span>تنظیمات</span>
+</a>
+</nav>
+</aside>
+<!-- فضای کاری اصلی -->
+<main class="flex-1 min-w-0 flex flex-col bg-dark-surface">
+<!-- نوار مشخصات بازی و آمار اجتماعی -->
+<section aria-label="اطلاعات بازی" class="border-b border-dark-outline-variant px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 bg-dark-surface-container-low">
+<div class="flex items-center gap-1.5 flex-wrap">
+<div class="flex items-center gap-1.5 bg-dark-surface-container px-2 py-0.5 rounded-DEFAULT border border-dark-outline-variant">
+<span class="w-5 h-5 rounded-full bg-board-light text-dark-surface-container-lowest font-label text-[11px] flex items-center justify-center shrink-0">{{game.meta.white[:1] if game and game.meta.white else 'س'}}</span>
+<span class="font-label text-label-sm text-dark-on-surface">{{game.meta.white if game and game.meta.white else 'سفید'}}</span>
+<span class="font-mono text-[11px] text-dark-on-surface-variant bg-dark-surface-container-high px-1 py-0.5 rounded-sm tabular-nums" dir="ltr">{{game.meta.wr if game else '—'}}</span>
+</div>
+<span class="font-mono text-label-sm text-dark-primary bg-dark-surface-container px-2 py-0.5 rounded-DEFAULT border border-dark-primary tabular-nums" dir="ltr">{{game.meta.result if game else '*'}}</span>
+<div class="flex items-center gap-1.5 bg-dark-surface-container px-2 py-0.5 rounded-DEFAULT border border-dark-outline-variant">
+<span class="w-5 h-5 rounded-full bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface font-label text-[11px] flex items-center justify-center shrink-0">{{game.meta.black[:1] if game and game.meta.black else 'س'}}</span>
+<span class="font-label text-label-sm text-dark-on-surface">{{game.meta.black if game and game.meta.black else 'سیاه'}}</span>
+<span class="font-mono text-[11px] text-dark-on-surface-variant bg-dark-surface-container-high px-1 py-0.5 rounded-sm tabular-nums" dir="ltr">{{game.meta.br if game else '—'}}</span>
+</div>
+<div class="hidden xl:flex items-center gap-1.5">
+<span class="flex items-center gap-1 bg-dark-surface-container px-2 py-0.5 rounded-DEFAULT border border-dark-outline-variant font-body text-label-sm text-dark-on-surface-variant">
+<span aria-hidden="true" class="material-symbols-outlined text-[14px] text-dark-primary">emoji_events</span>
+<span>{{game.event if game else 'تحلیل بازی'}}</span>
+</span>
+<span class="flex items-center gap-1 bg-dark-surface-container px-2 py-0.5 rounded-DEFAULT border border-dark-outline-variant font-mono text-label-sm text-dark-secondary tabular-nums" dir="ltr">
+<span aria-hidden="true" class="material-symbols-outlined text-[14px]">timer</span>
+<span>{{game.meta.clock if game else '—'}}</span>
+</span>
+<span class="flex items-center gap-1 bg-dark-surface-container px-2 py-0.5 rounded-DEFAULT border border-dark-outline-variant font-body text-label-sm text-dark-on-surface">
+<span class="font-mono text-label-sm text-dark-primary" dir="ltr">{{game.eco if game else '—'}}</span>
+<span>{{game.opening if game else '—'}}</span>
+</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="flex items-center gap-1 font-body text-label-sm text-dark-on-surface-variant px-1.5">
+<span aria-hidden="true" class="material-symbols-outlined text-[14px]">visibility</span>
+<span class="tabular-nums">{{game.views if game else 0}} بازدید</span>
+</span>
+<button aria-pressed="{{ 'true' if game.starred else 'false' }}" class="flex items-center gap-1 bg-dark-surface-container hover:bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant border-b-2 border-b-dark-secondary px-2 py-1 rounded-DEFAULT font-label text-label-sm transition-colors duration-state-change" data-action="star" data-game="{{game.id}}" data-starred="false" id="analysis-star-btn" type="button">
+<span class="material-symbols-outlined text-[15px] text-dark-secondary">star</span>
+<span class="tabular-nums" id="analysis-star-count">{{stars}}</span>
+</button>
+<button aria-pressed="{{ 'true' if game.saved else 'false' }}" class="flex items-center gap-1 bg-dark-surface-container hover:bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant px-2 py-1 rounded-DEFAULT font-label text-label-sm transition-colors duration-state-change" data-action="save" data-game="{{game.id}}" id="bookmark" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[15px]">bookmark</span>
+<span>{{'حذف نشان' if game and game.saved else 'افزودن به آرشیو'}}</span>
+</button>
+<a class="flex items-center gap-1 bg-dark-primary-container hover:bg-dark-primary text-dark-on-primary-container hover:text-dark-on-primary border-b-2 border-dark-primary px-2 py-1 rounded-DEFAULT font-label text-label-sm transition-colors duration-state-change" href="/analysis?entry=1">
+<span aria-hidden="true" class="material-symbols-outlined text-[15px]">add_circle</span>
+<span>تحلیل بازی جدید</span>
+</a>
+</div>
+</section>
+<!-- چیدمان ۳ ستونه: راست (بورد + استاکفیش) | وسط (کنترل‌ها + نمودار + درخت حرکات) | چپ (مربی + نظرات) -->
+<section class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-2.5 p-2.5 items-start">
+<!-- ستون ۱ (راست، ۵ ستون): صفحه شطرنج + نوار ارزیابی + ابزارها + موتور Stockfish -->
+<div class="lg:col-span-5 min-w-0 flex flex-col bg-dark-surface-container-low border border-dark-outline-variant rounded-lg overflow-hidden">
+<!-- صفحه شطرنج و نوار عمودی ارزیابی -->
+<div class="flex items-center justify-center p-2.5 gap-2">
+<!-- نوار عمودی ارزیابی Stockfish -->
+<div aria-label="نوار ارزیابی موتور" class="w-5 self-stretch max-h-[370px] rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant overflow-hidden flex flex-col justify-between shrink-0">
+<div class="w-full bg-dark-surface-container-lowest transition-colors duration-state-change" id="eval-black" style="height:50%"></div>
+<div class="w-full bg-board-light flex items-end justify-center pb-1 transition-colors duration-state-change" id="eval-white" style="height:50%">
+<span class="font-mono text-[10px] text-dark-surface-container-lowest tabular-nums" dir="ltr" id="eval-score-label">—</span>
+</div>
+</div>
+<!-- صفحه شطرنج ۸×۸ با فلش تحلیلی -->
+<div class="relative aspect-square w-full max-w-[370px] rounded-DEFAULT overflow-hidden border border-dark-outline-variant select-none">
+<div aria-label="صفحه شطرنج" class="grid grid-cols-8 aspect-square w-full h-full" data-depth="{{prefs.get('depth','20')}}" data-engine="{{1 if engine else 0}}" data-line="{{line}}" data-start="{{start}}" data-theme="{{prefs.get('theme','green')}}" dir="ltr" id="chessboard" role="grid">
+<!-- خانه‌ها توسط اسکریپت با مهره‌های SVG رندر می‌شوند -->
+</div>
+<svg aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none" id="coach-arrow-overlay" viewbox="0 0 800 800"></svg>
+</div>
+</div>
+<!-- نوار ابزار فشرده زیر صفحه -->
+<div class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 border-t border-dark-outline-variant bg-dark-surface-container">
+<div class="flex items-center gap-1.5">
+<button class="inline-flex items-center gap-1 rounded-sm bg-dark-surface-container-lowest hover:bg-dark-surface-container-high border border-dark-outline-variant px-2 py-1 font-label text-label-sm text-dark-on-surface transition-colors duration-state-change" id="btn-flip" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[14px]">swap_vert</span>
+<span>چرخش بورد</span>
+</button>
+<button class="inline-flex items-center gap-1 rounded-sm bg-dark-primary-container text-dark-on-primary-container border border-dark-primary px-2 py-1 font-label text-label-sm transition-colors duration-state-change" data-active="true" aria-pressed="false" id="btn-toggle-arrow" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[14px]">draw</span>
+<span>فلش و رنگ</span>
+</button>
+</div>
+<button class="inline-flex items-center gap-1 rounded-sm bg-dark-surface-container-lowest hover:bg-dark-surface-container-high border border-dark-outline-variant px-2 py-1 font-label text-label-sm text-dark-on-surface transition-colors duration-state-change" id="btn-copy-fen" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[14px]">upload_file</span>
+<span>PGN / FEN</span>
+</button>
+</div>
+<!-- پنل متصل موتور Stockfish -->
+<div id="engine-panel" class="flex flex-col bg-dark-surface-container-lowest border-t border-dark-outline-variant p-2.5 gap-1.5">
+<div class="flex flex-wrap items-center justify-between gap-1.5">
+<div class="flex items-center gap-1.5">
+<span aria-hidden="true" class="w-2 h-2 rounded-full bg-dark-primary"></span>
+<span class="font-title text-title-sm text-dark-on-surface">موتور Stockfish</span>
+<span class="font-body text-label-sm text-dark-on-surface-variant bg-dark-surface-container px-1.5 py-0.5 rounded-sm tabular-nums" id="engine-depth-label">{{'آماده' if engine else 'نصب نشده'}}</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="font-mono text-label-sm text-dark-primary" dir="ltr" id="engine-best-move-badge">—</span>
+<div class="flex items-center bg-dark-surface-container p-0.5 rounded-sm border border-dark-outline-variant">
+<button class="px-2 py-0.5 rounded-sm font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-engine-control="1" id="btn-fast-analysis" type="button">سریع</button>
+<button class="px-2 py-0.5 rounded-sm font-label text-label-sm bg-dark-primary-container text-dark-on-primary-container transition-colors duration-state-change" data-engine-control="1" id="btn-deep-analysis" type="button">عمیق</button>
+</div>
+</div>
+</div>
+<!-- تنظیم دستی عمق موتور -->
+<div class="flex items-center justify-between gap-2 bg-dark-surface-container-low border border-dark-outline-variant rounded-DEFAULT px-2 py-1">
+<label class="font-label text-label-sm text-dark-on-surface-variant shrink-0" for="engine-depth-slider">تنظیم عمق موتور:</label>
+<div class="flex items-center gap-1.5 flex-1 max-w-[200px]" dir="ltr">
+<button aria-label="کاهش عمق موتور" class="w-5 h-5 rounded-sm bg-dark-surface-container hover:bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-mono text-label-sm flex items-center justify-center shrink-0 transition-colors duration-state-change" data-engine-control="1" id="btn-depth-minus" type="button">-</button>
+<input class="w-full h-1 bg-dark-surface-container-high rounded-full accent-dark-primary cursor-pointer" data-engine-control="1" id="engine-depth-slider" max="30" min="12" type="range" value="24"/>
+<button aria-label="افزایش عمق موتور" class="w-5 h-5 rounded-sm bg-dark-surface-container hover:bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-mono text-label-sm flex items-center justify-center shrink-0 transition-colors duration-state-change" data-engine-control="1" id="btn-depth-plus" type="button">+</button>
+</div>
+<span class="font-mono text-label-sm text-dark-primary bg-dark-surface-container px-1.5 py-0.5 rounded-sm border border-dark-outline-variant tabular-nums shrink-0" dir="ltr" id="engine-depth-badge">—</span>
+</div>
+<button class="pv-line w-full text-left bg-dark-surface-container border border-dark-primary rounded-DEFAULT px-2 py-1 flex items-center justify-between gap-1.5 transition-colors duration-state-change" data-branch-target="best" data-pv="0" dir="ltr" disabled="" type="button">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="font-mono text-label-sm text-dark-primary tabular-nums shrink-0" id="pv-score-1">—</span>
+<span class="font-mono text-label-sm text-dark-on-surface truncate">—</span>
+</div>
+<span class="font-label text-label-sm text-dark-primary shrink-0" dir="rtl">ادامه |</span>
+</button>
+<button class="pv-line w-full text-left bg-dark-surface-container-low hover:bg-dark-surface-container border border-dark-outline-variant rounded-DEFAULT px-2 py-1 flex items-center justify-between gap-1.5 transition-colors duration-state-change" data-branch-target="defense" data-pv="1" dir="ltr" disabled="" type="button">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="font-mono text-label-sm text-dark-on-surface tabular-nums shrink-0" id="pv-score-2">—</span>
+<span class="font-mono text-label-sm text-dark-on-surface-variant truncate">—</span>
+</div>
+<span class="font-label text-label-sm text-dark-on-surface-variant shrink-0" dir="rtl">ادامه |</span>
+</button>
+<button class="pv-line w-full text-left bg-dark-surface-container-low hover:bg-dark-surface-container border border-dark-outline-variant rounded-DEFAULT px-2 py-1 flex items-center justify-between gap-1.5 transition-colors duration-state-change" data-branch-target="alt" data-pv="2" dir="ltr" disabled="" type="button">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="font-mono text-label-sm text-dark-on-surface tabular-nums shrink-0" id="pv-score-3">—</span>
+<span class="font-mono text-label-sm text-dark-on-surface-variant truncate">—</span>
+</div>
+<span class="font-label text-label-sm text-dark-on-surface-variant shrink-0" dir="rtl">ادامه |</span>
+</button>
+</div>
+</div>
+<!-- ستون ۲ (وسط، ۳ ستون): کنترل حرکات + دقت + نمودار ارزیابی + فهرست حرکات با درخت خطی شاخه‌ها -->
+<div class="lg:col-span-3 min-w-0 flex flex-col bg-dark-surface-container-low border border-dark-outline-variant rounded-lg overflow-hidden">
+<!-- کنترل پخش و دقت بازیکنان -->
+<div class="flex flex-col p-2 gap-2 border-b border-dark-outline-variant">
+<div class="flex items-center justify-between gap-1 bg-dark-surface-container p-1 rounded-DEFAULT border border-dark-outline-variant">
+<button aria-label="حرکت اول" class="flex-1 py-1 rounded-sm hover:bg-dark-surface-container-high text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center transition-colors duration-state-change" id="btn-first" type="button">
+<span class="material-symbols-outlined text-[16px]">last_page</span>
+</button>
+<button aria-label="حرکت قبل" class="flex-1 py-1 rounded-sm hover:bg-dark-surface-container-high text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center transition-colors duration-state-change" id="btn-prev" type="button">
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+<button aria-label="پخش خودکار" class="flex-1 py-1 rounded-sm bg-dark-primary-container text-dark-on-primary-container hover:bg-dark-primary flex items-center justify-center transition-colors duration-state-change" id="btn-play" type="button">
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+</button>
+<button aria-label="حرکت بعد" class="flex-1 py-1 rounded-sm hover:bg-dark-surface-container-high text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center transition-colors duration-state-change" id="btn-next" type="button">
+<span class="material-symbols-outlined text-[16px]">chevron_left</span>
+</button>
+<button aria-label="حرکت آخر" class="flex-1 py-1 rounded-sm hover:bg-dark-surface-container-high text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center transition-colors duration-state-change" id="btn-last" type="button">
+<span class="material-symbols-outlined text-[16px]">first_page</span>
+</button>
+</div>
+<button aria-disabled="true" class="w-full bg-dark-primary-container hover:bg-dark-primary text-dark-on-primary-container hover:text-dark-on-primary border-b-2 border-dark-primary px-2 py-1 rounded-DEFAULT font-label text-label-sm flex items-center justify-center gap-1.5 transition-colors duration-state-change" disabled="" title="فعلاً در دسترس نیست" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[15px]">school</span>
+<span>آموزش ایده از همینجا</span>
+</button>
+<!-- نوار دقت سفید و سیاه -->
+<div class="bg-dark-surface-container rounded-DEFAULT border border-dark-outline-variant px-2 py-1 flex flex-col gap-1">
+<div class="flex items-center justify-between font-body text-label-sm tabular-nums">
+<span class="text-dark-on-surface">دقت سفید: <strong data-accuracy class="text-dark-primary">—</strong></span>
+<span class="text-dark-on-surface">دقت سیاه: <strong data-accuracy class="text-dark-secondary">—</strong></span>
+</div>
+<div class="w-full h-1.5 bg-dark-surface-container-highest rounded-full overflow-hidden flex">
+<div class="bg-dark-primary h-full" data-accuracy-bar style="width:0"></div>
+<div class="bg-dark-secondary h-full" data-accuracy-bar style="width:0"></div>
+</div>
+</div>
+</div>
+<!-- نمودار روند ارزیابی بازی -->
+<div class="px-2 py-1.5 border-b border-dark-outline-variant">
+<div class="w-full bg-dark-surface-container-lowest rounded-DEFAULT border border-dark-outline-variant overflow-hidden relative h-11" id="trend"></div>
+</div>
+<!-- فهرست حرکات با درخت خطی شاخه‌های جایگزین -->
+<div class="flex flex-col p-2 gap-0.5" dir="rtl" id="tree"><template id="pair"><div class="grid grid-cols-12 items-center py-0.5 px-2 rounded-sm hover:bg-dark-surface-container">
+<span class="col-span-2 font-mono text-label-sm text-dark-on-surface-variant" dir="ltr"></span>
+<button class="move-btn col-span-5 text-left font-mono text-label-md text-dark-on-surface" data-move-idx="0" dir="ltr" type="button"></button>
+<button class="move-btn col-span-5 text-left font-mono text-label-md text-dark-on-surface-variant" data-move-idx="1" dir="ltr" type="button"></button>
+</div></template><template id="branch"><button class="branch-btn relative flex items-center justify-between bg-dark-surface-container hover:bg-dark-surface-container-high rounded-sm px-2 py-1 border border-dark-outline-variant text-right transition-colors duration-state-change cursor-pointer" data-branch="best" type="button">
+<span aria-hidden="true" class="absolute -right-2.5 top-1/2 w-2.5 border-t-2 border-dark-primary"></span>
+<div class="flex items-center gap-1 min-w-0">
+<span class="font-label text-label-sm text-dark-primary shrink-0">+</span>
+<span class="font-label text-label-sm text-dark-primary shrink-0">شاخهٔ جایگزین</span>
+<span class="font-mono text-label-sm text-dark-on-surface truncate" dir="ltr">—</span>
+</div>
+</button></template></div>
+</div>
+<!-- ستون ۳ (چپ، ۴ ستون): مربی هوشمند رخ شو + دیدگاه‌های کاربران -->
+<div class="lg:col-span-4 min-w-0 flex flex-col gap-2.5">
+<!-- پنل مربی هوشمند رخ شو و توضیحات استاد -->
+<section aria-label="مربی هوشمند و توضیحات استاد" class="flex flex-col bg-dark-surface-container-low border border-dark-outline-variant border-r-2 border-r-dark-primary rounded-lg p-2.5 gap-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span aria-hidden="true" class="material-symbols-outlined text-dark-primary text-[17px]">psychology</span>
+<h2 class="font-title text-title-sm text-dark-on-surface">مربی هوشمند رخ شو</h2>
+</div>
+<span class="font-label text-label-sm bg-dark-surface-container border border-dark-outline-variant text-dark-primary px-2 py-0.5 rounded-sm" id="coach-badge-label">توضیحات استاد</span>
+</div>
+<div class="bg-dark-surface-container rounded-DEFAULT border border-dark-outline-variant flex flex-col p-2 gap-1">
+<div class="flex items-center justify-between border-b border-dark-outline-variant pb-1">
+<span class="font-label text-label-sm text-dark-primary">حرکت فعلی <strong class="font-mono text-dark-on-surface" dir="ltr" id="coach-key-move">—</strong></span>
+<span class="font-mono text-label-sm text-dark-on-surface-variant" dir="ltr" id="coach-key-line">—</span>
+</div>
+<p class="font-body text-label-sm text-dark-on-surface-variant text-pretty" id="coach-main-idea">توضیحات استاد برای این حرکت در دسترس نیست.</p>
+<p class="font-body text-label-sm text-dark-on-surface-variant text-pretty" id="coach-advice">برای بررسی شاخه‌ها از حرکت‌ها و موتور استفاده کنید.</p>
+</div>
+<!-- گفت‌وگوی کوتاه با مربی -->
+<div class="flex flex-col gap-1.5" id="coach-chat-messages">مربی هوشمند هنوز فعال نیست.</div>
+<div class="flex flex-wrap gap-1.5">
+<button aria-disabled="true" class="quick-coach-q rounded-full bg-dark-surface-container hover:bg-dark-surface-container-high border border-dark-outline-variant px-2 py-0.5 font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface" disabled="" title="فعلاً در دسترس نیست" type="button">بهترین دفاع سیاه چیست؟</button>
+<button aria-disabled="true" class="quick-coach-q rounded-full bg-dark-surface-container hover:bg-dark-surface-container-high border border-dark-outline-variant px-2 py-0.5 font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface" disabled="" title="فعلاً در دسترس نیست" type="button">ایده حرکت بعدی سفید؟</button>
+</div>
+<form class="flex items-center gap-1.5" id="coach-chat-form">
+<input aria-disabled="true" class="w-full bg-dark-surface-container border border-dark-outline-variant focus:border-dark-primary focus:ring-0 rounded-DEFAULT px-2.5 py-1.5 font-body text-label-sm text-dark-on-surface placeholder:text-dark-on-surface-variant" disabled="" id="coach-chat-input" placeholder="سوال از مربی..." title="فعلاً در دسترس نیست" type="text"/>
+<button aria-disabled="true" aria-label="ارسال سوال به مربی" class="w-7 h-7 rounded-DEFAULT bg-dark-primary-container hover:bg-dark-primary text-dark-on-primary-container flex items-center justify-center transition-colors duration-state-change shrink-0" disabled="" title="فعلاً در دسترس نیست" type="submit">
+<span class="material-symbols-outlined text-[15px]">send</span>
+</button>
+</form>
+</section>
+<!-- بخش دیدگاه‌ها و تحلیل کاربران -->
+<section aria-label="دیدگاه‌های کاربران" class="flex flex-col bg-dark-surface-container-low border border-dark-outline-variant rounded-lg p-gutter-sm gap-gutter-sm">
+<div class="flex items-center justify-between">
+<h3 class="font-title text-title-md text-dark-on-surface">دیدگاه‌ها و تحلیل کاربران</h3>
+<span class="font-label text-label-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant px-gutter-sm py-0.5 rounded-sm tabular-nums" id="comments-count-badge">{{game.comments if game and game.public else 0}} دیدگاه</span>
+</div>
+<form action="/game/{{game.id if game else 0}}" class="flex items-center gap-gutter-xs" data-public="{{1 if game and game.public else 0}}" id="user-comment-form" method="post">{% include 'csrf.html' %}<input type='hidden' name='action' value='comment'>
+<img alt="رخ شو" class="w-7 h-7 rounded-full object-cover border border-dark-outline-variant shrink-0" src="/piece/N"/>
+<input class="flex-1 min-w-0 bg-dark-surface-container border border-dark-outline-variant focus:border-dark-primary focus:ring-0 rounded-DEFAULT px-gutter-sm py-gutter-xs font-body text-body-sm text-dark-on-surface placeholder:text-dark-on-surface-variant" id="user-comment-input" maxlength="800" name="body" placeholder="دیدگاه خود را بنویسید..." required="" type="text"/>
+<button class="bg-dark-surface-container-high hover:bg-dark-primary-container hover:text-dark-on-primary-container border border-dark-outline-variant text-dark-on-surface px-gutter-sm py-gutter-xs rounded-DEFAULT font-label text-label-sm transition-colors duration-state-change shrink-0" type="submit">ارسال</button>
+</form>
+<div class="flex flex-col gap-gutter-xs" id="comments-list">{% for c,name in comments[:20] %}<article class="bg-dark-surface-container rounded-DEFAULT border border-dark-outline-variant flex flex-col gap-gutter-xs p-gutter-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-gutter-xs">
+<img alt="رخ شو" class="w-5 h-5 rounded-full object-cover shrink-0" src="/piece/N"/>
+<span class="font-label text-label-sm text-dark-primary">{{name}}</span>
+<span class="font-body text-body-sm text-dark-on-surface-variant"></span>
+</div>
+<button class="comment-like-btn hover:text-dark-primary flex items-center gap-gutter-xs font-label text-label-sm text-dark-on-surface-variant" data-vote="{{c.id}}" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[14px]">thumb_up</span>
+<span class="tabular-nums">{{votes.get(c.id,0)}}</span>
+</button>
+</div>
+<p class="font-body text-body-sm text-dark-on-surface-variant text-balance">{{c.body}}</p>
+</article>{% else %}{{'اولین دیدگاه را بنویسید.' if game and game.public else 'دیدگاه فقط برای بازی عمومی فعال است.'}}{% endfor %}{% if comments|length>20 %}<a href='?before={{comments[19][0].id}}'>دیدگاه‌های قبلی</a>{% endif %}</div>
+</section>
+</div>
+</section>
+</main>
+</div>
+</div>
+
+{% include 'entry.html' %}</body></html>

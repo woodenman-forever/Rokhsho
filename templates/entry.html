@@ -1,0 +1,6 @@
+<dialog id="entry" class="box" dir="rtl"><button type="button" id="close-entry" aria-label="بستن">✕</button>
+<form method="post" action="/import" id="input-form">{% include 'csrf.html' %}
+<label>PGN / FEN<textarea id="input-game" name="pgn" dir="ltr" required maxlength="60000" rows="7" placeholder="1. e4 e5 2. Nf3 Nc6 *">{{game.pgn if game}}</textarea></label>
+<div><button class="action">باز کردن</button> <button type="button" id="copy-fen">کپی FEN</button> <button type="button" id="line-save">ذخیره تا این حرکت</button></div>
+<output id="entry-error"></output></form></dialog>
+<form hidden method="post" id="save" action="/import">{% include 'csrf.html' %}<input name="start"><input name="line"></form>

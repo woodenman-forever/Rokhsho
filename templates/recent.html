@@ -1,0 +1,6 @@
+{% for x in items %}<div class="recent-row" data-id="{{x.id}}">
+<a class="players" href="/analysis/{{x.id}}">{% if x.meta %}<bdi><span class="light-square"></span> {{x.meta.white}} <small>{{x.meta.wr}}</small></bdi><bdi><span class="dark-square"></span> {{x.meta.black}} <small>{{x.meta.br}}</small></bdi>{% else %}{{x.title}}{% endif %}</a>
+<div><bdi>{{x.meta.result}}</bdi> <small>{{x.color}}</small>{% if x.color and x.meta.result in ['1-0','0-1','1/2-1/2'] %}<span class="result">{{'=' if x.meta.result=='1/2-1/2' else '+' if (x.meta.result=='1-0')==(x.color=='سفید') else '−'}}</span>{% endif %}<br><small><bdi>{{x.meta.clock or x.speed}}</bdi></small></div>
+<div class="opening" title="{{x.opening}}"><bdi>{{x.eco}} {{x.opening or x.event}}</bdi><small>{{x.meta.date}}</small></div>
+<button type="button" aria-label="ستاره" aria-pressed="{{ 'true' if x.starred else 'false' }}" data-action="star" data-game="{{x.id}}"><span class="material-symbols-outlined">star</span> <span>{{x.stars}}</span></button>
+<a class="action" href="/analysis/{{x.id}}">تحلیل</a></div>{% endfor %}

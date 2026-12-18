@@ -1,0 +1,38 @@
+<header aria-label="ناوبری اصلی" class="sticky top-0 z-30 bg-dark-surface-container-low border-b border-dark-outline-variant w-full">
+<div class="flex justify-between items-center w-full px-3 lg:px-5 py-1.5 gap-3">
+<div class="flex items-center gap-4 lg:gap-5">
+<a class="flex items-center gap-2 text-dark-on-surface hover:opacity-90 transition-opacity shrink-0" href="/">
+<span aria-hidden="true" class="w-7 h-7 rounded-DEFAULT bg-dark-primary-container text-dark-on-primary-container border border-dark-primary flex items-center justify-center shrink-0">
+<svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24" width="16">
+<path d="M6 20h12"></path><path d="M8 20v-3l1-8h6l1 8v3"></path><path d="M7 9V5h2v2h2V5h2v2h2V5h2v4"></path>
+</svg>
+</span>
+<span class="font-display text-title-md text-dark-on-surface leading-none tracking-tight">رخ شو</span>
+</a>
+<button aria-controls="main-nav" aria-expanded="false" aria-label="منوی اصلی" class="material-symbols-outlined" id="mobile-menu" type="button">menu</button><nav aria-label="منوی اصلی" class="hidden md:flex items-center gap-2 lg:gap-3" id="main-nav">
+<a aria-current="page" class="font-label text-label-md text-dark-primary border-b-2 border-dark-primary pb-0.5 px-1.5 py-1 transition-colors" href="/">خانه</a>
+<a class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface px-1.5 py-1 rounded-DEFAULT transition-colors" href="/auth">تحلیل بازی</a>
+<a class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface px-1.5 py-1 rounded-DEFAULT transition-colors" href="/auth">بورد آزاد</a>
+<a class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface px-1.5 py-1 rounded-DEFAULT transition-colors" href="/analysis?mode=mistakes">مرور اشتباهات</a>
+<a class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface px-1.5 py-1 rounded-DEFAULT transition-colors" href="/auth">اکسپلور</a>
+<a class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface px-1.5 py-1 rounded-DEFAULT transition-colors" href="/auth">آرشیو خود</a>
+<a class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface px-1.5 py-1 rounded-DEFAULT transition-colors" href="/auth">مسابقات</a>
+</nav>
+</div>
+<form action="/explore" class="hidden lg:flex items-center relative flex-1 max-w-xs">
+<span aria-hidden="true" class="material-symbols-outlined text-[16px] text-dark-on-surface-variant absolute right-2.5 pointer-events-none">search</span>
+<input aria-label="جست‌وجوی بازیکن، گشایش یا مسابقه" class="w-full h-8 bg-dark-surface-container-lowest border border-dark-outline-variant focus:border-dark-primary focus:ring-0 rounded-lg pr-8 pl-3 font-body text-body-sm text-dark-on-surface placeholder:text-dark-on-surface-variant transition-colors" name="q" placeholder="جست‌وجو در بازی، بازیکن، ECO..." type="search"/>
+</form>
+<div class="flex items-center gap-2 shrink-0">
+<a class="bg-dark-surface-container hover:bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-md px-3 py-1 rounded-DEFAULT flex items-center gap-1 transition-colors" href="/auth">
+<span aria-hidden="true" class="material-symbols-outlined text-[15px]">login</span>
+<span>ورود</span>
+</a>
+<a class="bg-dark-primary-container hover:bg-dark-primary text-dark-on-primary-container hover:text-dark-on-primary font-label text-label-md px-3 py-1 rounded-DEFAULT flex items-center gap-1 transition-colors" href="/auth?mode=register">
+<span aria-hidden="true" class="material-symbols-outlined text-[15px]">person_add</span>
+<span class="hidden sm:inline">ثبت‌نام رایگان</span>
+<span class="sm:hidden">ثبت‌نام</span>
+</a>
+</div>
+</div>
+</header>

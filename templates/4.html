@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html class="dark" dir="rtl" lang="fa"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>رخ شو — آرشیو خود و مدیریت انتشار بازی‌ها</title>
+<meta content="مدیریت آرشیو شخصی بازی‌های شطرنج، تنظیم وضعیت انتشار عمومی یا خصوصی و دسترسی سریع به تحلیل‌ها در رخ شو." name="description"/>
+<meta content="noindex, follow" name="robots"/>
+<meta content="#181715" name="theme-color"/>
+
+
+
+
+
+<style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+<link href="/static/theme.css" rel="stylesheet"/><link href="/static/site.css" rel="stylesheet"/><link href="/static/fonts.css" rel="stylesheet"/><script defer="" src="/static/site.js"></script></head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased" data-screen="4" data-sync="{{ '1' if busy else '0' }}">{% include 'notice.html' %}
+<div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen"><header aria-label="ناوبری اصلی" class="sticky top-0 z-30 bg-dark-surface-container-low border-b border-dark-outline-variant w-full">
+<div class="flex justify-between items-center w-full px-3 lg:px-5 py-1.5 gap-3">
+<div class="flex items-center gap-4 lg:gap-5">
+<a class="flex items-center gap-2 text-dark-on-surface hover:opacity-90 transition-opacity shrink-0" href="/">
+<span aria-hidden="true" class="w-7 h-7 rounded-DEFAULT bg-dark-primary-container text-dark-on-primary-container border border-dark-primary flex items-center justify-center shrink-0">
+<svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24" width="16">
+<path d="M6 20h12"></path><path d="M8 20v-3l1-8h6l1 8v3"></path><path d="M7 9V5h2v2h2V5h2v2h2V5h2v4"></path>
+</svg>
+</span>
+<span class="font-display text-title-md text-dark-on-surface leading-none tracking-tight">رخ شو</span>
+</a>
+<button aria-controls="main-nav" aria-expanded="false" aria-label="منوی اصلی" class="material-symbols-outlined" id="mobile-menu" type="button">menu</button><nav aria-label="منوی اصلی" class="hidden md:flex items-center gap-2 lg:gap-3" id="main-nav">
+<a class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface px-1.5 py-1 rounded-DEFAULT transition-colors" href="/">خانه</a>
+<a class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface px-1.5 py-1 rounded-DEFAULT transition-colors" href="/analysis">تحلیل بازی</a>
+<a class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface px-1.5 py-1 rounded-DEFAULT transition-colors" href="/board">بورد آزاد</a>
+<a class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface px-1.5 py-1 rounded-DEFAULT transition-colors" href="/analysis?mode=mistakes">مرور اشتباهات</a>
+<a class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface px-1.5 py-1 rounded-DEFAULT transition-colors" href="/explore">اکسپلور</a>
+<a aria-current="page" class="font-label text-label-md text-dark-primary border-b-2 border-dark-primary pb-0.5 px-1.5 py-1 transition-colors" href="/archive">آرشیو خود</a>
+<a class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface px-1.5 py-1 rounded-DEFAULT transition-colors" href="/events">مسابقات</a>
+</nav>
+</div>
+<form action="/explore" class="hidden lg:flex items-center relative flex-1 max-w-xs">
+<span aria-hidden="true" class="material-symbols-outlined text-[16px] text-dark-on-surface-variant absolute right-2.5 pointer-events-none">search</span>
+<input aria-label="جست‌وجوی بازیکن، گشایش یا مسابقه" class="w-full h-8 bg-dark-surface-container-lowest border border-dark-outline-variant focus:border-dark-primary focus:ring-0 rounded-lg pr-8 pl-3 font-body text-body-sm text-dark-on-surface placeholder:text-dark-on-surface-variant transition-colors" name="q" placeholder="جست‌وجو در بازی، بازیکن، ECO..." type="search"/>
+</form>
+<div class="flex items-center gap-2 shrink-0">
+<a class="bg-dark-primary-container hover:bg-dark-primary text-dark-on-primary-container hover:text-dark-on-primary font-label text-label-md px-2.5 py-1 rounded-DEFAULT flex items-center gap-1 transition-colors" href="/analysis">
+<span aria-hidden="true" class="material-symbols-outlined text-[15px]">add_circle</span>
+<span class="hidden sm:inline">تحلیل بازی جدید</span>
+</a>
+<div class="relative shrink-0">
+<button class="flex items-center gap-1.5 bg-dark-surface-container hover:bg-dark-surface-container-high border border-dark-primary rounded-full p-0.5 pl-2 transition-colors" id="menu" type="button">
+<img alt="حساب" class="w-6 h-6 rounded-full object-cover shrink-0" src="/piece/N"/>
+<span class="hidden sm:inline font-label text-label-sm text-dark-on-surface">{{ display }}</span>
+<span class="hidden sm:inline font-mono text-label-sm text-dark-primary tabular-nums" dir="ltr">{{rating}}</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[15px] text-dark-on-surface-variant">expand_more</span>
+</button>
+<div class="hidden absolute left-0 mt-1.5 w-44 bg-dark-surface-container border border-dark-outline-variant rounded-lg py-1 z-40 shadow-xl">
+<a class="flex items-center gap-2 px-3 py-1.5 font-label text-label-sm text-dark-on-surface hover:bg-dark-surface-container-high" href="/profile"><span aria-hidden="true" class="material-symbols-outlined text-[15px] text-dark-on-surface-variant">person</span><span>پروفایل کاربری</span></a>
+<a aria-current="page" class="flex items-center gap-2 px-3 py-1.5 font-label text-label-sm text-dark-primary bg-dark-surface-container-low" href="/archive"><span aria-hidden="true" class="material-symbols-outlined text-[15px]">folder_open</span><span>بازی‌های من</span></a>
+<a class="flex items-center gap-2 px-3 py-1.5 font-label text-label-sm text-dark-on-surface hover:bg-dark-surface-container-high" href="/profile"><span aria-hidden="true" class="material-symbols-outlined text-[15px] text-dark-on-surface-variant">settings</span><span>تنظیمات</span></a>
+<div class="my-1 border-t border-dark-outline-variant"></div>
+<button class="flex items-center gap-2 px-3 py-1.5 font-label text-label-sm text-dark-error hover:bg-dark-surface-container-high" form="logout"><span aria-hidden="true" class="material-symbols-outlined text-[15px]">logout</span><span>خروج</span></button>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- منوی بالای صفحه -->
+
+<!-- محتوای اصلی مدیریت و وضعیت انتشار بازی‌ها -->
+<main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md lg:px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+<!-- مسیر بازگشت و عنوان صفحه -->
+<div class="flex flex-wrap items-center justify-between gap-gutter-md">
+<div class="flex flex-col gap-gutter-xs">
+<a class="inline-flex items-center gap-gutter-xs font-label text-label-md text-dark-primary hover:underline self-start" href="/profile">
+<span aria-hidden="true" class="material-symbols-outlined text-[16px]">arrow_forward</span>
+<span>بازگشت به پروفایل و تنظیمات کاربری</span>
+</a>
+<h1 class="font-headline text-headline-lg text-dark-on-surface">مدیریت و وضعیت انتشار بازی‌ها</h1>
+<p class="font-body text-body-md text-dark-on-surface-variant">
+            بازی‌های شخصی به‌صورت پیش‌فرض خصوصی هستند؛ تنها بازی‌هایی که عمومی کنید در جست‌وجو، رتبه‌بندی ستاره و دیدگاه عمومی نمایش داده می‌شوند.
+          </p>
+</div>
+<a class="rounded-DEFAULT bg-dark-primary-container hover:bg-dark-primary text-dark-on-primary-container hover:text-dark-on-primary border-b-4 border-dark-primary px-gutter-lg py-gutter-sm font-label text-label-lg transition-colors duration-state-change" href="/analysis?entry=1" type="button">
+          ورود بازی جدید (PGN)
+        </a>
+</div>
+<!-- کارت‌های آمار خلاصه انتشار -->
+<section aria-label="آمار وضعیت انتشار بازی‌ها" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+<div class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant p-gutter-md flex items-center justify-between">
+<div>
+<span class="block font-body text-body-sm text-dark-on-surface-variant">کل بازی‌های شخصی</span>
+<span class="block font-headline text-headline-md text-dark-on-surface tabular-nums mt-gutter-xs">{{counts.values()|sum}} بازی</span>
+</div>
+<span aria-hidden="true" class="material-symbols-outlined text-[28px] text-dark-on-surface-variant">chess</span>
+</div>
+<div class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant p-gutter-md flex items-center justify-between">
+<div>
+<span class="block font-body text-body-sm text-dark-on-surface-variant">منتشرشده (عمومی)</span>
+<span class="block font-headline text-headline-md text-dark-primary tabular-nums mt-gutter-xs" id="public-count">{{counts.get(true,0)}} بازی</span>
+</div>
+<span aria-hidden="true" class="material-symbols-outlined text-[28px] text-dark-primary">public</span>
+</div>
+<div class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant p-gutter-md flex items-center justify-between">
+<div>
+<span class="block font-body text-body-sm text-dark-on-surface-variant">خصوصی (فقط برای شما)</span>
+<span class="block font-headline text-headline-md text-dark-secondary tabular-nums mt-gutter-xs" id="private-count">{{counts.get(false,0)}} بازی</span>
+</div>
+<span aria-hidden="true" class="material-symbols-outlined text-[28px] text-dark-secondary">lock</span>
+</div>
+</section>
+<!-- پنل اصلی فیلتر و فهرست بازی‌ها -->
+<section aria-label="فهرست کامل بازی‌های شخصی" class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant overflow-hidden">
+<!-- نوار فیلترها، جست‌وجو و عملیات گروهی -->
+<div class="p-gutter-md bg-dark-surface-container-lowest border-b border-dark-outline-variant flex flex-col gap-gutter-md">
+<div class="flex flex-wrap items-center justify-between gap-gutter-md">
+<!-- تب‌های وضعیت انتشار -->
+<div aria-label="فیلتر وضعیت انتشار" class="inline-flex items-center gap-gutter-xs bg-dark-surface-container-low p-gutter-xs rounded-DEFAULT border border-dark-outline-variant" role="tablist">
+<button aria-selected="true" class="filter-tab rounded-sm bg-dark-primary-container text-dark-on-primary-container px-gutter-md py-gutter-xs font-label text-label-md" data-filter="mode" data-value="" role="tab" type="button">همه بازی‌ها</button>
+<button aria-selected="false" class="filter-tab rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container px-gutter-md py-gutter-xs font-label text-label-md" data-filter="mode" data-value="public" role="tab" type="button">عمومی</button>
+<button aria-selected="false" class="filter-tab rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container px-gutter-md py-gutter-xs font-label text-label-md" data-filter="mode" data-value="private" role="tab" type="button">خصوصی</button>
+</div>
+<!-- جست‌وجو در بازی‌های من و مرتب‌سازی -->
+<div class="flex flex-wrap items-center gap-gutter-sm">
+<div class="flex items-center rounded-DEFAULT bg-dark-surface-container border border-dark-outline-variant px-gutter-sm py-gutter-xs w-64">
+<span aria-hidden="true" class="material-symbols-outlined text-[16px] text-dark-on-surface-variant ml-gutter-xs">search</span>
+<input class="w-full bg-transparent border-0 p-0 font-body text-body-sm text-dark-on-surface placeholder:text-dark-on-surface-variant focus:ring-0" id="game-search" name="q" placeholder="جست‌وجوی حریف، گشایش یا ECO..." type="search" value="{{q}}"/>
+</div>
+<select aria-label="مرتب‌سازی" class="rounded-DEFAULT bg-dark-surface-container border border-dark-outline-variant px-gutter-sm py-gutter-xs font-label text-label-md text-dark-on-surface focus:border-dark-primary focus:ring-0" data-filter="sort">
+<option value="new">جدیدترین</option>
+<option aria-disabled="true" disabled="" title="فعلاً در دسترس نیست">بیشترین دقت</option>
+<option value="stars">بیشترین ستاره</option>
+</select>
+</div>
+</div>
+<!-- نوار عملیات گروهی -->
+<div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-dark-outline-variant">
+<label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+<input class="rounded-sm bg-dark-surface-container border-dark-outline-variant text-dark-primary focus:ring-dark-primary" id="select-all-games" type="checkbox"/>
+<span class="font-label text-label-md text-dark-on-surface">انتخاب همه بازی‌های فهرست</span>
+</label>
+<div class="flex items-center gap-gutter-sm">
+<button class="rounded-sm bg-dark-surface-container hover:bg-dark-primary-container text-dark-on-surface hover:text-dark-on-primary-container border border-dark-outline-variant px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change" id="bulk-public-btn" type="button">
+                عمومی‌کردن انتخاب‌شده‌ها
+              </button>
+<button class="rounded-sm bg-dark-surface-container hover:bg-dark-surface-container-high text-dark-on-surface-variant hover:text-dark-on-surface border border-dark-outline-variant px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change" id="bulk-private-btn" type="button">
+                خصوصی‌کردن انتخاب‌شده‌ها
+              </button>
+</div>
+</div>
+</div>
+<!-- فهرست ردیف‌های بازی -->
+<div class="divide-y divide-dark-outline-variant" id="games-table">{% for x in rows %}<div class="game-row px-gutter-md py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md hover:bg-dark-surface-container transition-colors duration-state-change" data-visibility="{{'public' if x.public else 'private'}}">
+<div class="flex items-center gap-gutter-sm min-w-0">
+<input aria-label="انتخاب {{x.title}}" class="row-check rounded-sm bg-dark-surface-container-lowest border-dark-outline-variant text-dark-primary focus:ring-dark-primary" type="checkbox" value="{{x.id}}"/>
+<span class="w-7 h-7 rounded-sm bg-dark-primary-container text-dark-on-primary-container flex items-center justify-center font-mono text-label-md shrink-0" title="{{ x.meta.result }}">{{x.meta.result or "–"}}</span>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-gutter-xs flex-wrap">
+<span class="font-label text-label-lg text-dark-on-surface">{{x.title}}</span>
+<span class="font-mono text-label-sm text-dark-on-surface-variant bg-dark-surface-container border border-dark-outline-variant px-gutter-xs rounded-sm" dir="ltr">{{x.eco}}</span>
+</div>
+<span class="font-body text-body-sm text-dark-on-surface-variant">{{x.meta.result}} · {{x.meta.date}} · {{x.opening or x.event}}</span>
+</div>
+</div>
+<div class="flex items-center gap-gutter-md shrink-0">
+<span class="public-metrics hidden inline-flex items-center gap-gutter-sm font-body text-body-sm text-dark-on-surface-variant tabular-nums">
+<span class="inline-flex items-center gap-gutter-xs"><span class="material-symbols-outlined">star</span> {{x.stars}}</span>
+<span class="inline-flex items-center gap-gutter-xs"><span class="material-symbols-outlined">visibility</span> {{x.views}}</span>
+</span>
+<button class="visibility-btn inline-flex items-center gap-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant px-gutter-sm py-gutter-xs font-label text-label-md text-dark-on-surface-variant hover:text-dark-on-surface" data-action="{{'private' if x.public else 'public'}}" data-game="{{x.id}}" data-public="{{1 if x.public else 0}}" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[15px]">{{'public' if x.public else 'lock'}}</span>
+<span>{{'عمومی' if x.public else 'خصوصی'}}</span>
+</button>
+<a class="rounded-DEFAULT bg-dark-surface-container-high hover:bg-dark-primary-container text-dark-on-surface hover:text-dark-on-primary-container px-gutter-sm py-gutter-xs font-label text-label-md transition-colors duration-state-change" href="/analysis/{{x.id}}">تحلیل</a>
+</div>
+</div>{% else %}هنوز داده‌ای برای نمایش نیست.{% endfor %}{% if more %}<a class="block p-3 text-dark-primary" href="{{nexturl}}">صفحهٔ بعد</a>{% endif %}</div>
+</section>
+</main>
+</div>
+
+</body></html>

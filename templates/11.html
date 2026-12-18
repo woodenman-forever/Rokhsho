@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html class="dark" dir="rtl" lang="fa"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>رخ شو — باشگاه و تحلیل شطرنج فارسی با Stockfish</title>
+<meta content="به رخ شو خوش آمدید؛ پلتفرم فارسی تحلیل بازی شطرنج با Stockfish، بورد آزاد، مرور اشتباهات گذشته، اکسپلور بازی‌ها و جدول مسابقات روز." name="description"/>
+<meta content="شطرنج آنلاین, تحلیل شطرنج, Stockfish فارسی, رخ شو, اکسپلور شطرنج, مسابقات شطرنج" name="keywords"/>
+<meta content="index, follow" name="robots"/>
+<meta content="#181715" name="theme-color"/>
+
+<meta content="website" property="og:type"/>
+<meta content="fa_IR" property="og:locale"/>
+<meta content="رخ شو" property="og:site_name"/>
+<meta content="رخ شو — باشگاه و تحلیل شطرنج فارسی" property="og:title"/>
+<meta content="تحلیل حرفه‌ای بازی‌های شطرنج با Stockfish، مرور اشتباهات و آرشیو بازی‌ها." property="og:description"/>
+
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="رخ شو — باشگاه و تحلیل شطرنج فارسی" name="twitter:title"/>
+<meta content="پلتفرم فارسی تحلیل بازی شطرنج با Stockfish، بورد آزاد و اکسپلور بازی‌ها." name="twitter:description"/>
+
+
+
+
+
+<style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+<link href="/static/theme.css" rel="stylesheet"/><link href="/static/site.css" rel="stylesheet"/><link href="/static/fonts.css" rel="stylesheet"/><script defer="" src="/static/site.js"></script></head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased" data-screen="11">{% include 'notice.html' %}
+<div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">{% include 'guest.html' %}
+<!-- منوی بالای صفحه (کاربر مهمان: کلیک روی بخش‌ها به صفحه ورود و ثبت‌نام هدایت می‌شود) -->
+
+<!-- محتوای اصلی صفحه -->
+<div class="relative flex-1 flex flex-col min-w-0 overflow-hidden">
+<!-- الگوی شطرنجی دو‌بعدی ظریف در پس‌زمینه -->
+<div aria-hidden="true" class="pointer-events-none absolute inset-0 opacity-15 flex items-center justify-center">
+<svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="64" id="chess-bg-pattern" patternunits="userSpaceOnUse" width="64">
+<rect fill="#383531" height="32" opacity="0.45" width="32" x="0" y="0"></rect>
+<rect fill="#383531" height="32" opacity="0.45" width="32" x="32" y="32"></rect>
+<path d="M64 0 L0 0 0 64" fill="none" stroke="#45423E" stroke-width="0.75"></path>
+</pattern>
+</defs>
+<rect fill="url(#chess-bg-pattern)" height="100%" width="100%"></rect>
+</svg>
+</div>
+<main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-gutter-md lg:px-page-margin py-gutter-lg flex flex-col gap-gutter-lg" id="home">
+<!-- ردیف بالای صفحه: خوش‌آمدگویی و ۶ دکمه دسترسی سریع -->
+<section aria-label="دسترسی سریع" class="flex flex-col gap-gutter-md">
+<div class="flex flex-wrap items-center justify-between gap-gutter-md">
+<div class="flex items-center gap-gutter-sm">
+<span aria-hidden="true" class="w-10 h-10 rounded-DEFAULT bg-dark-primary-container/25 border border-dark-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px] text-dark-primary">person</span>
+</span>
+<div>
+<h1 class="font-headline text-headline-md text-dark-on-surface">به باشگاه و تحلیل شطرنج رخ شو خوش آمدید</h1>
+<p class="font-body text-body-sm text-dark-on-surface-variant">برای شروع تحلیل بازی‌ها، مرور اشتباهات و ذخیره آرشیو خود وارد شوید یا ثبت‌نام کنید.</p>
+</div>
+</div>
+<div class="flex items-center gap-gutter-sm shrink-0">
+<a class="rounded-DEFAULT bg-dark-surface-container hover:bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface px-gutter-md py-gutter-xs font-label text-label-md transition-colors" href="/auth">
+                ورود به حساب
+              </a>
+<a class="rounded-DEFAULT bg-dark-primary-container hover:bg-dark-primary text-dark-on-primary-container hover:text-dark-on-primary border-b-2 border-dark-primary px-gutter-md py-gutter-xs font-label text-label-md transition-colors" href="/auth?mode=register">
+                ثبت‌نام رایگان
+              </a>
+</div>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-sm">
+<!-- کلیک روی هر قابلیت ابتدا به صفحه ورود و ثبت‌نام هدایت می‌شود -->
+<a class="rounded-md bg-dark-primary-container hover:bg-dark-primary text-dark-on-primary-container hover:text-dark-on-primary border-b-4 border-dark-primary p-gutter-sm flex items-center gap-2.5 transition-colors duration-state-change text-right" href="/auth">
+<span aria-hidden="true" class="material-symbols-outlined text-[22px] shrink-0">analytics</span>
+<span class="flex flex-col min-w-0">
+<span class="font-label text-label-md leading-snug">تحلیل بازی‌های اخیر</span>
+<span class="font-body text-body-sm opacity-90">بررسی با Stockfish</span>
+</span>
+</a>
+<a class="rounded-md bg-dark-surface-container-low hover:bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant border-b-4 p-gutter-sm flex items-center gap-2.5 transition-colors duration-state-change text-right" href="/board">
+<span aria-hidden="true" class="material-symbols-outlined text-[22px] text-dark-primary shrink-0">grid_on</span>
+<span class="flex flex-col min-w-0">
+<span class="font-label text-label-md leading-snug">بورد آزاد</span>
+<span class="font-body text-body-sm text-dark-on-surface-variant">چیدمان و FEN/PGN</span>
+</span>
+</a>
+<a class="rounded-md bg-dark-surface-container-low hover:bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant border-b-4 p-gutter-sm flex items-center gap-2.5 transition-colors duration-state-change text-right" href="/analysis?mode=mistakes">
+<span aria-hidden="true" class="material-symbols-outlined text-[22px] text-dark-error shrink-0">history_edu</span>
+<span class="flex flex-col min-w-0">
+<span class="font-label text-label-md leading-snug">مرور اشتباهات گذشته</span>
+<span class="font-body text-body-sm text-dark-on-surface-variant">اصلاح خطاهای بازی</span>
+</span>
+</a>
+<a class="rounded-md bg-dark-surface-container-low hover:bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant border-b-4 p-gutter-sm flex items-center gap-2.5 transition-colors duration-state-change text-right" href="/explore">
+<span aria-hidden="true" class="material-symbols-outlined text-[22px] text-dark-primary shrink-0">explore</span>
+<span class="flex flex-col min-w-0">
+<span class="font-label text-label-md leading-snug">اکسپلور</span>
+<span class="font-body text-body-sm text-dark-on-surface-variant">تحلیل‌های عمومی</span>
+</span>
+</a>
+<a class="rounded-md bg-dark-surface-container-low hover:bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant border-b-4 p-gutter-sm flex items-center gap-2.5 transition-colors duration-state-change text-right col-span-2 sm:col-span-1" href="/archive">
+<span aria-hidden="true" class="material-symbols-outlined text-[22px] text-dark-secondary shrink-0">folder_special</span>
+<span class="flex flex-col min-w-0">
+<span class="font-label text-label-md leading-snug">آرشیو خود</span>
+<span class="font-body text-body-sm text-dark-on-surface-variant">بازی‌ها و تحلیل‌های من</span>
+</span>
+</a>
+</div>
+</section>
+<!-- چیدمان دو ستونه اصلی: ستون اصلی (۸) + ستون بورد و مسابقات (۴) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+<!-- ستون اصلی (۸ ستون) -->
+<div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+<!-- ۱. اسلایدر پوستر ایونت‌ها -->
+<section aria-label="اسلایدر پوستر ایونت‌ها" class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant overflow-hidden" data-slot="event-slider">
+<div class="relative h-44 bg-dark-surface-container-lowest flex flex-col justify-end p-gutter-md">
+<div class="flex items-end justify-between gap-gutter-md">
+<div class="flex flex-col gap-gutter-xs">
+<span class="inline-flex items-center gap-gutter-xs w-fit rounded-sm bg-dark-surface-container text-dark-on-surface-variant border border-dark-outline-variant px-gutter-sm py-gutter-xs font-label text-label-md">
+<span aria-hidden="true" class="material-symbols-outlined text-[15px]">campaign</span>
+<span>رویدادهای منتخب</span>
+</span>
+<h2 class="font-headline text-headline-md text-dark-on-surface" id="event-poster-title">هنوز رویدادی ثبت نشده است</h2>
+<p class="font-body text-body-sm text-dark-on-surface-variant" id="event-poster-subtitle">پوسترها و اطلاعیه‌های رویدادها پس از اتصال به سرور اینجا نمایش داده می‌شوند.</p>
+</div>
+<div class="flex items-center gap-gutter-xs shrink-0">
+<button aria-disabled="true" aria-label="پوستر قبلی" class="w-8 h-8 rounded-DEFAULT bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant flex items-center justify-center hover:bg-dark-surface-container-high" disabled="" id="poster-prev" title="فعلاً در دسترس نیست" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+<button aria-disabled="true" aria-label="پوستر بعدی" class="w-8 h-8 rounded-DEFAULT bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant flex items-center justify-center hover:bg-dark-surface-container-high" disabled="" id="poster-next" title="فعلاً در دسترس نیست" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- ۲. بازی‌های اخیر من -->
+<section aria-label="بازی‌های اخیر من" class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant overflow-hidden">
+<div class="px-gutter-md py-gutter-sm bg-dark-surface-container-lowest border-b border-dark-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-gutter-sm">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px] text-dark-primary">history</span>
+<h2 class="font-title text-title-md text-dark-on-surface">بازی‌های اخیر من</h2>
+</div>
+<a class="font-label text-label-md text-dark-primary hover:underline" href="/archive">مشاهده همه</a>
+</div>
+<div class="p-gutter-lg flex flex-col items-center justify-center text-center gap-gutter-sm" data-slot="recent-games-list">
+<span aria-hidden="true" class="w-10 h-10 rounded-full bg-dark-surface-container border border-dark-outline-variant flex items-center justify-center text-dark-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">sports_esports</span>
+</span>
+<p class="font-label text-label-lg text-dark-on-surface">هنوز بازی‌ای ثبت نشده است</p>
+<p class="font-body text-body-sm text-dark-on-surface-variant max-w-md">برای ثبت، ذخیره و تحلیل بازی‌های خود وارد حساب کاربری شوید.</p>
+<a class="mt-gutter-xs rounded-DEFAULT bg-dark-primary-container hover:bg-dark-primary text-dark-on-primary-container hover:text-dark-on-primary px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change" href="/analysis">
+                  شروع یا ثبت بازی جدید
+                </a>
+</div>
+</section>
+<!-- ۳. بازی‌های برتر -->
+<section aria-label="بازی‌های برتر" class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant overflow-hidden" id="top-games">
+<div class="px-gutter-md py-gutter-sm bg-dark-surface-container-lowest border-b border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+<div class="flex items-center gap-gutter-sm">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px] text-dark-secondary">star</span>
+<h2 class="font-title text-title-md text-dark-on-surface">بازی‌های برتر</h2>
+</div>
+<div aria-label="بازه زمانی رتبه‌بندی" class="flex flex-wrap items-center gap-gutter-xs" role="tablist">
+<button aria-disabled="true" aria-selected="true" class="top-tab rounded-sm bg-dark-primary-container text-dark-on-primary-container px-gutter-sm py-gutter-xs font-label text-label-md" disabled="" role="tab" title="فعلاً در دسترس نیست" type="button">امروز</button>
+<button aria-disabled="true" aria-selected="false" class="top-tab rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container px-gutter-sm py-gutter-xs font-label text-label-md" disabled="" role="tab" title="فعلاً در دسترس نیست" type="button">این هفته</button>
+<button aria-disabled="true" aria-selected="false" class="top-tab rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container px-gutter-sm py-gutter-xs font-label text-label-md" disabled="" role="tab" title="فعلاً در دسترس نیست" type="button">این ماه</button>
+<button aria-disabled="true" aria-selected="false" class="top-tab rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container px-gutter-sm py-gutter-xs font-label text-label-md" disabled="" role="tab" title="فعلاً در دسترس نیست" type="button">امسال</button>
+<button aria-disabled="true" aria-selected="false" class="top-tab rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container px-gutter-sm py-gutter-xs font-label text-label-md" disabled="" role="tab" title="فعلاً در دسترس نیست" type="button">تمام‌عمر</button>
+</div>
+</div>
+<div class="p-gutter-lg flex flex-col items-center justify-center text-center gap-gutter-xs" data-slot="top-games-list">
+<span aria-hidden="true" class="material-symbols-outlined text-[24px] text-dark-on-surface-variant">leaderboard</span>
+<p class="font-label text-label-md text-dark-on-surface">فهرست بازی‌های برتر خالی است</p>
+<p class="font-body text-body-sm text-dark-on-surface-variant">برای دیدن بازی‌های برتر وارد شوید.</p>
+</div>
+</section>
+<!-- ۴. اکسپلور بازی‌های تحلیل‌شده -->
+<section aria-label="اکسپلور بازی‌های تحلیل‌شده" class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant overflow-hidden" id="explore-analyzed">
+<div class="px-gutter-md py-gutter-sm bg-dark-surface-container-lowest border-b border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+<div class="flex items-center gap-gutter-sm">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px] text-dark-primary">explore</span>
+<div>
+<h2 class="font-title text-title-md text-dark-on-surface">اکسپلور بازی‌های تحلیل‌شده</h2>
+<p class="font-body text-body-sm text-dark-on-surface-variant">مرور تحلیل‌های عمومی، شاخه‌های جایگزین و نکات آموزشی بازیکنان</p>
+</div>
+</div>
+<a class="inline-flex items-center gap-gutter-xs rounded-DEFAULT bg-dark-primary-container hover:bg-dark-primary text-dark-on-primary-container hover:text-dark-on-primary px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change" href="/explore">
+<span>ورود به صفحه اکسپلور</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[16px]">arrow_back</span>
+</a>
+</div>
+<!-- چیپ‌های دسته‌بندی اکسپلور -->
+<div class="px-gutter-md py-gutter-sm border-b border-dark-outline-variant flex flex-wrap items-center gap-gutter-xs bg-dark-surface-container-low">
+<a class="rounded-full bg-dark-surface-container text-dark-on-surface border border-dark-primary px-gutter-sm py-gutter-xs font-label text-label-sm" href="/explore?cat=all">همه تحلیل‌ها</a>
+<a aria-disabled="true" class="rounded-full bg-dark-surface-container-lowest text-dark-on-surface-variant border border-dark-outline-variant hover:text-dark-on-surface px-gutter-sm py-gutter-xs font-label text-label-sm transition-colors duration-state-change" disabled="" title="فعلاً در دسترس نیست">قربانی و تاکتیک</a>
+<a aria-disabled="true" class="rounded-full bg-dark-surface-container-lowest text-dark-on-surface-variant border border-dark-outline-variant hover:text-dark-on-surface px-gutter-sm py-gutter-xs font-label text-label-sm transition-colors duration-state-change" disabled="" title="فعلاً در دسترس نیست">اشتباهات آموزشی</a>
+<a class="rounded-full bg-dark-surface-container-lowest text-dark-on-surface-variant border border-dark-outline-variant hover:text-dark-on-surface px-gutter-sm py-gutter-xs font-label text-label-sm transition-colors duration-state-change" href="/explore?cat=endgame">آخر بازی</a>
+<a class="rounded-full bg-dark-surface-container-lowest text-dark-on-surface-variant border border-dark-outline-variant hover:text-dark-on-surface px-gutter-sm py-gutter-xs font-label text-label-sm transition-colors duration-state-change" href="/explore?cat=openings">گشایش‌های روز</a>
+</div>
+<div class="p-gutter-lg flex flex-col items-center justify-center text-center gap-gutter-xs" data-slot="explore-preview-list">
+<span aria-hidden="true" class="material-symbols-outlined text-[24px] text-dark-on-surface-variant">analytics</span>
+<p class="font-label text-label-md text-dark-on-surface">هنوز تحلیلی برای نمایش بارگذاری نشده است</p>
+<p class="font-body text-body-sm text-dark-on-surface-variant">برای دیدن بازی‌های عمومی وارد شوید.</p>
+</div>
+</section>
+</div>
+<!-- ستون کناری (۴ ستون): مسابقات روز و آرشیو -->
+<div class="lg:col-span-4 flex flex-col gap-gutter-lg">
+<!-- ۱. مسابقات روز -->
+<section aria-label="مسابقات روز" class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant overflow-hidden" id="tournaments">
+<div class="px-gutter-md py-gutter-sm bg-dark-surface-container-lowest border-b border-dark-outline-variant flex items-center justify-between">
+<h2 class="font-title text-title-md text-dark-on-surface">مسابقات روز</h2>
+<span class="font-mono text-body-sm text-dark-on-surface-variant tabular-nums" data-slot="tournaments-updated" dir="ltr">—</span>
+</div>
+<div class="p-gutter-md text-center flex flex-col items-center gap-gutter-xs" data-slot="tournaments-list">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px] text-dark-on-surface-variant">emoji_events</span>
+<p class="font-body text-body-sm text-dark-on-surface-variant">در حال حاضر مسابقه‌ای بارگذاری نشده است.</p>
+</div>
+</section>
+<!-- ۳. آرشیو استادبزرگان -->
+<section aria-label="آرشیو استادبزرگان" class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant overflow-hidden" id="archive">
+<div class="px-gutter-md py-gutter-sm bg-dark-surface-container-lowest border-b border-dark-outline-variant flex items-center justify-between">
+<h2 class="font-title text-title-md text-dark-on-surface">آرشیو استادبزرگان</h2>
+<a class="font-label text-label-md text-dark-primary hover:underline" href="/explore?cat=gm">آرشیو</a>
+</div>
+<div class="p-gutter-md text-center flex flex-col items-center gap-gutter-xs" data-slot="gm-archive-list">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px] text-dark-on-surface-variant">menu_book</span>
+<p class="font-body text-body-sm text-dark-on-surface-variant">برای دسترسی به آرشیو وارد شوید.</p>
+</div>
+</section>
+</div>
+</div>
+</main>
+</div>
+</div>
+
+</body></html>

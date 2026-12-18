@@ -1,0 +1,8 @@
+@font-face{font-family:'Material Symbols Outlined';font-weight:100 900;src:url(/static/fonts/material-symbols-outlined.woff2);font-display:swap;}
+@font-face{font-family:'Vazirmatn';font-weight:100 900;src:url(/static/fonts/vazirmatn-arabic-wght-normal.woff2);font-display:swap;}
+@font-face{font-family:'Vazirmatn';font-weight:100 900;src:url(/static/fonts/vazirmatn-latin-wght-normal.woff2);font-display:swap;unicode-range:U+0000-00FF;}
+@font-face{font-family:'Readex Pro';font-weight:100 900;src:url(/static/fonts/readex-pro-arabic-wght-normal.woff2);font-display:swap;}
+@font-face{font-family:'Readex Pro';font-weight:100 900;src:url(/static/fonts/readex-pro-latin-wght-normal.woff2);font-display:swap;unicode-range:U+0000-00FF;}
+@font-face{font-family:'IBM Plex Mono';font-weight:400;src:url(/static/fonts/ibm-plex-mono-latin-400-normal.woff2);font-display:swap;unicode-range:U+0000-00FF;}
+@font-face{font-family:'IBM Plex Mono';font-weight:500;src:url(/static/fonts/ibm-plex-mono-latin-500-normal.woff2);font-display:swap;unicode-range:U+0000-00FF;}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;font-feature-settings:'liga'}

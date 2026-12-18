@@ -1,0 +1,1 @@
+<a href="{{ '/archive' if game and game.owner==g.user.id else '/explore' if game else '/' }}">← بازگشت</a><h1 class="font-title text-title-lg"><bdi>{{ game.title if game else 'بورد آزاد' if request.path=='/board' else 'تحلیل بازی جدید' }}</bdi></h1>{{ 'عمومی' if game and game.public else 'خصوصی' }}<a href="/archive">آرشیو خود</a>

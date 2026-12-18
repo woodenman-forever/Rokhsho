@@ -1,0 +1,2 @@
+<form hidden id="logout" action="/logout" method="post">{% include 'csrf.html' %}</form>
+{% for msg in get_flashed_messages() %}<div role="alert" class="note">{{ msg }}</div>{% endfor %}

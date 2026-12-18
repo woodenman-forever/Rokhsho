@@ -1,0 +1,7 @@
+{% if request.path!='/explore' %}{% include 'filters.html' %}{% endif %}
+{% if mode=='saved' %}<h2>نشان‌شده‌ها</h2>{% endif %}
+{% for item in rows %}<article class="row panel"><span class="material-symbols-outlined text-dark-primary">{{ 'public' if item.public else 'lock' }}</span><a class="grow" href="/analysis/{{ item.id }}"><h2><bdi>{{item.title}}</bdi></h2>{{ item.event }}</a>
+{% if request.path=='/archive' and item.owner==g.user.id %}<form method="post" action="/game/{{item.id}}">{% include 'csrf.html' %}<input name="back" value="archive" type="hidden"><button class="act" name="action" value="{{ 'private' if item.public else 'public' }}">{{ 'خصوصی کردن' if item.public else 'انتشار عمومی' }}</button></form>{% endif %}
+<a href="/analysis/{{item.id}}" class="act">بازپخش و تحلیل</a></article>
+{% else %}<div class="panel">بازی‌ای پیدا نشد. <a href="/analysis">ورود بازی</a></div>{% endfor %}
+{% if more %}<a class="act" href="?before={{rows[-1].id}}&amp;q={{q|urlencode}}&amp;mode={{mode|urlencode}}">بعدی</a>{% endif %}

@@ -1,0 +1,69 @@
+[hidden]{display:none!important}
+:disabled,[aria-disabled=true]{opacity:.54;cursor:not-allowed}
+button[aria-pressed=true] .material-symbols-outlined{font-variation-settings:"FILL" 1;color:#edbf57}
+[data-filter][aria-selected=false],button[data-status][aria-selected=false]{background:transparent;color:#c8c5bd;border-color:#484641}
+[data-filter][aria-selected=true],button[data-status][aria-selected=true]{background:#50772d;color:white;border-color:#92bd61}
+.note{position:fixed;bottom:18px;right:5%;z-index:100;max-width:90%;border:1px solid #749858;padding:12px;border-radius:9px;background:#242320;color:#ddd;pointer-events:none;animation:fade 1s 5s forwards}
+@keyframes fade{to{visibility:hidden;opacity:0}}
+.box{margin:auto;width:min(90vw,520px);background:#272522;color:white;border-radius:10px;padding:16px;line-height:2.4}
+.box::backdrop{background:#0009}.box textarea,.password input{display:block;width:100%;background:#191817;border:1px solid #54534d;border-radius:6px;margin:8px 0}
+.box button{padding:3px 10px}.action{background:#51772f;border-bottom:2px solid #91b960;padding:5px 10px;border-radius:5px;color:white;font-weight:600}
+#entry-error{color:#faa}#recent-games,section[id]{scroll-margin-top:70px}
+[data-slot]:has(>.recent-row){padding:0;gap:0}
+.recent-row{display:grid;grid-template-columns:minmax(120px,1.6fr) 95px minmax(72px,1.2fr) 48px auto;align-items:center;width:100%;gap:10px;font-size:13px;text-align:start;border-bottom:1px solid #474540;padding:10px 14px}
+.recent-row:hover{background:#ffffff08}.recent-row .players,.recent-row .opening{display:grid;gap:2px;min-width:0}.recent-row bdi{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-row small{font-size:12px;color:#bbb9b2}.recent-row button{display:flex;gap:4px;align-items:center}
+#archive .recent-row{grid-template-columns:1fr 45px auto}#archive .recent-row>div{display:none}
+#mobile-menu{display:none}#main-account{cursor:pointer}
+#chessboard{position:relative;direction:ltr;grid-template-rows:repeat(8,minmax(0,1fr))}
+#chessboard button{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;min-width:0;min-height:0}
+#chessboard button svg{width:78%;height:78%}
+#chessboard .sel{box-shadow:inset 0 0 0 4px #e6bb41}
+#chessboard .target:after{content:'';position:absolute;inset:34%;background:#23231e66;border-radius:50%}
+#chessboard .mark{background:#d99156!important}
+#chessboard small{font:600 clamp(8px,.76vw,12px) monospace;position:absolute;bottom:1px;right:2px}
+#chessboard small.rank{top:1px;left:2px;right:auto}
+#moves-grid .current{background:#486d29;color:white;border-radius:4px}
+#tree .variation{color:#b2da87;padding:4px 10px;text-align:left;border-inline-start:2px solid #88b359}
+#tree button:hover,#moves-grid button:hover{background:#ffffff19}
+#comments-list p{overflow-wrap:anywhere}
+@media(max-width:1199px) and (min-width:768px){header nav{max-width:37vw;overflow:auto;white-space:nowrap}}
+@media(max-width:767px){#mobile-menu{display:block;font-size:19px}header nav{display:none!important}header>div,header>div>div{gap:5px!important}
+header #main-nav.open{display:flex!important;position:absolute;top:100%;right:6px;max-width:none;width:205px;align-items:stretch;flex-direction:column;padding:12px;background:#242320;border-radius:10px;box-shadow:0 5px 18px #0007}
+.recent-row{grid-template-columns:minmax(72px,1fr) 78px 34px auto;font-size:12px;padding:8px;gap:5px}.recent-row .opening{display:none}.recent-row .action{padding:4px 6px}}
+
+
+.recent-row .players bdi{display:flex;align-items:center;gap:6px;direction:ltr;justify-content:flex-start}
+.recent-row .players{direction:ltr;text-align:left;font-weight:600}
+.light-square,.dark-square{display:inline-block;width:12px;height:12px;border:1px solid #888;border-radius:2px;background:#ededdf;flex-shrink:0}
+.dark-square{background:#161615}.result{color:#b3da7e;font-weight:bold;padding-inline:4px}
+.recent-row button .material-symbols-outlined{font-size:19px}
+.recent-row .opening{direction:ltr;text-align:left}
+.recent-row .players small{font-weight:400}.recent-row .action{font-size:13px}
+#btn-toggle-arrow[aria-pressed=true]{box-shadow:0 0 0 2px #ebae55}
+[aria-label="نوار ارزیابی موتور"]{overflow:hidden}
+#tree{overflow-wrap:anywhere}
+#recent-games .recent-row{grid-template-columns:minmax(125px,1.5fr) 124px minmax(65px,1.5fr) 46px auto}
+@media(max-width:767px){#recent-games .recent-row{grid-template-columns:minmax(88px,1fr) 74px 34px auto}.recent-row .players bdi{font-size:11px;gap:3px}.recent-row .players small{font-size:10px}.recent-row button .material-symbols-outlined{font-size:15px}.recent-row .players bdi{display:block}.light-square,.dark-square{width:8px;height:8px}}
+
+#event-poster-title a{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.recent-row>div:first-of-type>small:last-child{font-size:11px}.recent-row .result{direction:ltr;display:inline-block}
+.recent-row .opening bdi{font-size:12px}
+@media(max-width:767px){.recent-row>div:first-of-type>small:last-child{font-size:10px}.recent-row .result{display:none}.recent-row .players bdi{font-size:12px}}
+
+#tree,#moves-grid{max-height:220px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;overflow-anchor:none;scrollbar-width:thin;scrollbar-color:#635f55 transparent}
+#tree>*{flex-shrink:0}
+#tree .move-btn{white-space:nowrap;min-width:0}
+#tree .variation{margin-inline-start:14px;direction:rtl}
+#tree .current{font-weight:600}
+[data-screen="6"] #coach-chat-messages{min-height:90px;flex:1}
+[data-screen="6"] #comments-list{min-height:144px}
+@media(min-width:0px){
+ [data-screen="6"] section:has(>#coach-chat-form){min-height:372px}
+ #engine-panel>div:first-child{min-height:56px;align-content:space-between}
+ #engine-panel>div:first-child>div:last-child{min-width:49%;justify-content:space-between}
+}
+@media(max-width:767px){#tree,#moves-grid{max-height:clamp(150px,28dvh,220px)}}
+
+#engine-panel>div:first-child>div:first-child{min-width:55%}
+@media(max-width:425px){section[aria-label="اطلاعات بازی"]>div:last-child>span:first-child{min-width:92px}}

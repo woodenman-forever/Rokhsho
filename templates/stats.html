@@ -1,0 +1,1 @@
+{% for k,label in [('','همه بازی‌ها'),('private','خصوصی'),('public','منتشرشده')] %}<a class="panel {{ 'text-dark-primary' if mode==k }}" href="/archive?mode={{k}}">{{label}} <strong>{{ counts.values()|sum if not k else counts.get(k=="public",0) }} بازی</strong></a>{% endfor %}
