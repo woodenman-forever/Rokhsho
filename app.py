@@ -10,7 +10,18 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 root = Path(__file__).resolve().parent
 app = Flask(__name__)
-prod = os.getenv('PRODUCTION') == '1'
+prod = os.getenv('PRODUCTION') == '1' or os.getenv('VERCEL') == '1'
+database = os.getenv('DATABASE_URL','sqlite:///games.db')
+if database.startswith(('postgres://','postgresql://')):
+    database = 'postgresql+psycopg://' + database.split('://',1)[1]
+hosts = [h.strip() for h in os.getenv('SITE_HOST','').split(',') if h.strip()]
+if os.getenv('VERCEL') == '1':
+    hosts.extend(os.environ[k] for k in ('VERCEL_URL','VERCEL_BRANCH_URL','VERCEL_PROJECT_PRODUCTION_URL') if os.getenv(k))
+    if not database.startswith('postgresql+psycopg://'):
+        raise RuntimeError('Configure PostgreSQL for Vercel')
+    app.config['SQLALCHEMY_ENGINE_OPTIONS'] = dict(pool_pre_ping=True, pool_size=1, max_overflow=1)
+if prod and not hosts:
+    raise RuntimeError('Set SITE_HOST to the deployment hostname')
 key = os.getenv('SECRET_KEY')
 if prod and (not key or len(key)<40 or not os.getenv('DATABASE_URL')):
     raise RuntimeError('Set SECRET_KEY and DATABASE_URL')
@@ -21,10 +32,10 @@ if not key:
         with path.open('x') as f:
             f.write(secrets.token_hex(48))
     key = path.read_text()
-app.config.update(SECRET_KEY=key, SQLALCHEMY_DATABASE_URI=os.getenv('DATABASE_URL','sqlite:///games.db'),
+app.config.update(SECRET_KEY=key, SQLALCHEMY_DATABASE_URI=database,
     MAX_CONTENT_LENGTH=160000, SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE='Lax',
     SESSION_COOKIE_SECURE=prod, PERMANENT_SESSION_LIFETIME=timedelta(days=14),
-    TRUSTED_HOSTS=os.environ['SITE_HOST'].split(',') if prod else ['localhost','127.0.0.1'])
+    TRUSTED_HOSTS=hosts if prod else ['localhost','127.0.0.1'])
 db = SQLAlchemy(app)
 C,I,S = db.Column, db.Integer, db.String
 
@@ -350,9 +361,19 @@ def limit(name,n):
         limits[k][1]+=1
         if limits[k][1]>n: abort(429)
 
+@app.cli.command('init-db')
+def init_db():
+    """Initialize an empty database once before serving traffic."""
+    migrate()
+
+@app.get('/version')
+def version():
+    sha = os.getenv('VERCEL_GIT_COMMIT_SHA','')
+    return {'version': sha[:8] if re.fullmatch('[a-f0-9]{40}',sha) else 'unknown'}
+
 @app.before_request
 def prepare():
-    if request.endpoint in ('static','piece'): return
+    if request.endpoint in ('static','piece','version'): return
     session.setdefault('csrf',secrets.token_hex(32))
     if request.method=='POST':
         if request.form.get('csrf')!=session['csrf']: abort(400)

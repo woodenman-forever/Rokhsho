@@ -3,6 +3,13 @@ os.environ.update(ROKHSHO_OFFLINE='1',DATABASE_URL='sqlite://',PRODUCTION='0',SE
 from app import app,db,migrate,Game,limits
 
 class Site(unittest.TestCase):
+    def test_public_version(self):
+        from unittest.mock import patch
+        with patch.dict(os.environ, VERCEL_GIT_COMMIT_SHA='abcd1234' * 5):
+            response = self.a.get('/version')
+            self.assertEqual(response.get_json(), {'version':'abcd1234'})
+            self.assertNotIn('Set-Cookie',response.headers)
+
     def setUp(self):
         app.config.update(TESTING=True)
         limits.clear()
