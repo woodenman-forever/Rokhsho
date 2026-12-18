@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: rokhsho
+    runtime: python
+    plan: free
+    branch: main
+    autoDeployTrigger: checksPass
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: python -m flask --app app init-db && waitress-serve --listen=0.0.0.0:$PORT --max-request-body-size=160000 app:app
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.12"
+      - key: PRODUCTION
+        value: "1"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false

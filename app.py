@@ -10,15 +10,19 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 root = Path(__file__).resolve().parent
 app = Flask(__name__)
-prod = os.getenv('PRODUCTION') == '1' or os.getenv('VERCEL') == '1'
+on_render = os.getenv('RENDER') == 'true'
+prod = os.getenv('PRODUCTION') == '1' or os.getenv('VERCEL') == '1' or on_render
 database = os.getenv('DATABASE_URL','sqlite:///games.db')
 if database.startswith(('postgres://','postgresql://')):
     database = 'postgresql+psycopg://' + database.split('://',1)[1]
 hosts = [h.strip() for h in os.getenv('SITE_HOST','').split(',') if h.strip()]
+if on_render and os.getenv('RENDER_EXTERNAL_HOSTNAME'):
+    hosts.append(os.environ['RENDER_EXTERNAL_HOSTNAME'])
 if os.getenv('VERCEL') == '1':
     hosts.extend(os.environ[k] for k in ('VERCEL_URL','VERCEL_BRANCH_URL','VERCEL_PROJECT_PRODUCTION_URL') if os.getenv(k))
+if on_render or os.getenv('VERCEL') == '1':
     if not database.startswith('postgresql+psycopg://'):
-        raise RuntimeError('Configure PostgreSQL for Vercel')
+        raise RuntimeError('Configure PostgreSQL for cloud deployment')
     app.config['SQLALCHEMY_ENGINE_OPTIONS'] = dict(pool_pre_ping=True, pool_size=1, max_overflow=1)
 if prod and not hosts:
     raise RuntimeError('Set SITE_HOST to the deployment hostname')
@@ -345,7 +349,7 @@ def migrate():
         db.session.add(Revision(id=2))
         db.session.commit()
 
-engine_path=root/'stockfish'/'stockfish.exe'
+engine_path=Path(os.getenv('STOCKFISH_PATH') or root/'stockfish'/('stockfish.exe' if os.name=='nt' else 'stockfish'))
 lock=threading.Lock()
 engine_slot=threading.Semaphore(1)
 limits={}
@@ -368,12 +372,16 @@ def init_db():
 
 @app.get('/version')
 def version():
-    sha = os.getenv('VERCEL_GIT_COMMIT_SHA','')
+    sha = os.getenv('RENDER_GIT_COMMIT') or os.getenv('VERCEL_GIT_COMMIT_SHA','')
     return {'version': sha[:8] if re.fullmatch('[a-f0-9]{40}',sha) else 'unknown'}
+
+@app.get('/healthz')
+def health():
+    return {'status': 'ok'}
 
 @app.before_request
 def prepare():
-    if request.endpoint in ('static','piece','version'): return
+    if request.endpoint in ('static','piece','version','health'): return
     session.setdefault('csrf',secrets.token_hex(32))
     if request.method=='POST':
         if request.form.get('csrf')!=session['csrf']: abort(400)

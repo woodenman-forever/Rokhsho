@@ -6,6 +6,16 @@ if os.getenv('GITHUB_ACTIONS') == 'true' and os.getenv('TEST_LOCAL_POSTGRES') ==
 from app import app,db,migrate,Game,limits
 
 class Site(unittest.TestCase):
+    def test_health_and_render_revision(self):
+        from unittest.mock import patch
+        with patch.dict(os.environ, RENDER_GIT_COMMIT='1234abcd' * 5):
+            self.assertEqual(self.a.get('/version').get_json(), {'version':'1234abcd'})
+        with patch.object(db.session, 'get', side_effect=AssertionError('unexpected database lookup')):
+            response = self.a.get('/healthz')
+            self.assertEqual(response.get_json(), {'status':'ok'})
+            self.assertNotIn('Set-Cookie', response.headers)
+            self.assertEqual(self.a.head('/healthz').status_code, 200)
+
     def test_public_version(self):
         from unittest.mock import patch
         with patch.dict(os.environ, VERCEL_GIT_COMMIT_SHA='abcd1234' * 5):
