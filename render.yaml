@@ -3,6 +3,7 @@ services:
     name: rokhsho
     runtime: python
     plan: free
+    region: frankfurt
     branch: main
     autoDeployTrigger: checksPass
     buildCommand: python -m pip install -r requirements.txt
