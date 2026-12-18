@@ -1,0 +1,7 @@
+stockfish/*.exe
+instance/
+.env*
+.packages/
+.venv/
+*.db
+*.key

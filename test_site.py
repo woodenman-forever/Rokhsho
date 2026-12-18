@@ -1,5 +1,8 @@
 import os, unittest
 os.environ.update(ROKHSHO_OFFLINE='1',DATABASE_URL='sqlite://',PRODUCTION='0',SECRET_KEY='test-only')
+if os.getenv('GITHUB_ACTIONS') == 'true' and os.getenv('TEST_LOCAL_POSTGRES') == '1':
+    # Never point the destructive test fixture at a deployment URL.
+    os.environ['DATABASE_URL'] = 'postgresql://postgres:local_ci_only@127.0.0.1:5432/rokhsho_ci'
 from app import app,db,migrate,Game,limits
 
 class Site(unittest.TestCase):
