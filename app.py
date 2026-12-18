@@ -499,10 +499,11 @@ def home():
     return render_template('2.html',recent=my_recent(10),feed=cards(feed.order_by(Game.id.desc()).limit(5).all()),events=events,
         today=[e for e in events if localdate(time.time()) in e['dates']],gm=cards(gm),top=cards(top),period=period)
 
-def cursor():
+def last_included_id():
     v=request.args.get('before','2147483648')
     if not re.fullmatch('[0-9]{1,10}',v): abort(400)
-    return int(v)
+    # Keep the inclusive bound within PostgreSQL INTEGER even on page one.
+    return min(int(v)-1, 2147483647)
 
 @app.get('/archive')
 @app.get('/explore')
@@ -535,7 +536,7 @@ def listing():
         if model==Reaction:score=score.where(Reaction.kind=='star')
         rows=rows.order_by(score.correlate(Game).scalar_subquery().desc())
 
-    else:rows=rows.filter(Game.id<cursor())
+    else:rows=rows.filter(Game.id<=last_included_id())
     if page==4 and mode!='saved':
         rows=rows.filter(Game.owner==g.user.id)
         if mode in ('public','private'): rows=rows.filter(Game.public==(mode=='public'))
@@ -694,7 +695,7 @@ def board(i=None):
     comments=[]
     marks=[]
     if game and game.public:
-        comments=db.session.query(Comment,Member.name).join(Member).filter(Comment.game==i,Comment.id<cursor()).order_by(Comment.id.desc()).limit(21).all()
+        comments=db.session.query(Comment,Member.name).join(Member).filter(Comment.game==i,Comment.id<=last_included_id()).order_by(Comment.id.desc()).limit(21).all()
         marks=[r.kind for r in Reaction.query.filter_by(game=i,member=g.user.id)]
     counts={}
     if game:
