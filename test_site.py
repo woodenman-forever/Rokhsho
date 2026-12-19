@@ -65,7 +65,7 @@ class Site(unittest.TestCase):
         self.assertEqual(b.get('/analysis/1').status_code,404)
         self.assertIn(b'e2e4',a.get('/analysis/1').data)
         self.post(a,'/game/1',action='public')
-        self.assertIn(b'Test',b.get('/events').data)
+        self.assertNotIn(b'Test',b.get('/events').data)
         self.assertEqual(self.post(b,'/game/1',action='private').status_code,403)
         for action in ('star','save','comment'):
             self.assertEqual(self.post(b,'/game/1',action=action,body='<script>bad</script>').status_code,302)
@@ -84,6 +84,37 @@ class Site(unittest.TestCase):
         self.assertEqual(self.post(self.a,'/import',**data).status_code,302)
         self.assertEqual(self.post(self.a,'/api/position',start=chess.STARTING_FEN,line='e2e5').status_code,400)
         self.assertEqual(self.post(self.a,'/api/position',start='bad').status_code,400)
+    def test_profile_failure_keeps_recent_games(self):
+        from app import sync_worker, Remote, Member
+        from unittest.mock import patch
+        self.signup(self.a,'alpha')
+        with app.app_context():
+            uid=Member.query.one().id
+        item=dict(rules='chess',url='https://www.chess.com/game/live/123',
+                  pgn='[White "user1"]\n[Black "Opponent42"]\n\n1. e4 e5 *')
+        responses=[{'archives':['https://api.chess.com/pub/player/user1/games/2026/12']},
+                   {'games':[item]},TimeoutError(),{}]
+        with patch('app.get_json',side_effect=responses*2):
+            sync_worker(uid,'user1')
+            sync_worker(uid,'user1')
+        with app.app_context():
+            self.assertEqual(Remote.query.one().info['errors'],['profile'])
+            self.assertEqual(Game.query.count(),1)
+        self.assertIn(b'Opponent42',self.a.get('/').data)
+        self.assertIn(b'Opponent42',self.a.get('/archive').data)
+
+    def test_broadcasts(self):
+        from app import select_events
+        url='https://lichess.org/broadcast/norway/abcD1234'
+        tour=dict(name='Norway Chess',tier=4,url=url,dates=[1760000000000])
+        events=select_events({'active':[{'tour':tour,'round':{'ongoing':True}},
+            {'tour':dict(tour,name='Local Open',url=url[:-1]+'1')},
+            {'tour':dict(tour,url='javascript:alert(1)')}],
+            'past':{'currentPageResults':[{'tour':tour}]}})
+        self.assertEqual([x['url'] for x in events],[url])
+        self.assertEqual(events[0]['status'],'پخش زنده')
+        self.assertEqual(self.a.get('/api/major-events').get_json()['events'],[])
+
     def test_import_and_limits(self):
         import io, json, chess
         from unittest.mock import patch

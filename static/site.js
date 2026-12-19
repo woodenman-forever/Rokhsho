@@ -41,12 +41,48 @@ if($('games-table')){
  await send('/bulk',{ids,action});location.reload()
  }
 }
-if($('event-poster-title')){
- let events=JSON.parse(document.querySelector('[data-events]')?.dataset.events||'[]'),j=0;
- let show=()=>{let e=events[j],a=document.createElement('a');a.href=e.url;a.dir='auto';a.textContent=e.name;a.target='_blank';a.rel='noopener';$('event-poster-title').replaceChildren(a);$('event-poster-subtitle').textContent=e.status+' '+e.date};
- if(events.length)show();
- ['poster-prev','poster-next'].forEach((id,n)=>{if(!$(id))return;$(id).disabled=events.length<2;$(id).onclick=()=>{j=(j+(n?1:-1)+events.length)%events.length;show()}})
+if($('sync-games'))$('sync-games').onclick=async function(){
+ this.disabled=true;
+ try{
+  const {busy}=await send('/settings',{action:'sync',index:0});
+  if(busy)location.reload();
+  else note('برای بررسی دوباره یک دقیقه فاصله لازم است.');
+ }finally{this.disabled=false}
+};
+async function loadEvents(){
+ const title=$('event-poster-title'),subtitle=$('event-poster-subtitle');
+ const list=document.querySelector('[data-slot="tournaments-list"]');
+ const buttons=[$('poster-prev'),$('poster-next')];
+ buttons.forEach(b=>{if(b)b.disabled=true});
+ try{
+  const response=await fetch('/api/major-events');
+  if(!response.ok)throw Error();
+  const {events,stale}=await response.json();
+  if(!events.length){
+   subtitle.textContent=list.textContent=stale?'ارتباط با Lichess برقرار نشد.':'فعلاً مسابقهٔ شاخصی نداریم.';
+   return;
+  }
+  function link(e,label){
+   let a=document.createElement('a');
+   a.href=e.url;a.dir='auto';a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';
+   return a;
+  }
+  let j=0;
+  function show(){
+   let e=events[j];
+   title.replaceChildren(link(e,e.name));
+   subtitle.textContent=[stale?'آخرین اطلاعات ذخیره‌شده':e.status,e.date,e.speed].filter(Boolean).join(' · ');
+  }
+  show();
+  list.replaceChildren(...events.slice(0,4).map(e=>link(e,e.name+' · '+(stale?e.date:e.status))));
+  buttons.forEach((b,n)=>{
+   if(!b)return;
+   b.disabled=events.length<2;b.removeAttribute('aria-disabled');b.removeAttribute('title');
+   b.onclick=()=>{j=(j+(n?1:-1)+events.length)%events.length;show()};
+  });
+ }catch{subtitle.textContent=list.textContent='ارتباط با سرویس مسابقات برقرار نشد.'}
 }
+if($('event-poster-title'))loadEvents();
 all('button[data-status]').forEach(b=>b.onclick=()=>{
  let count=0;all('article[data-status]').forEach(a=>{let yes=b.dataset.status==='all'||b.dataset.status===a.dataset.status;a.hidden=!yes;if(yes)count++});
  $('tourney-count-text').textContent=count+' رویداد';all('button[data-status]').forEach(a=>a.setAttribute('aria-selected',String(a===b)))

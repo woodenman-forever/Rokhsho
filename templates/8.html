@@ -104,35 +104,36 @@
 </svg>
 </div>
 <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-gutter-md lg:px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+{% if stale %}<p role="status">ارتباط با Lichess برقرار نشد. اطلاعات نمایش‌داده‌شده ممکن است قدیمی باشد.</p>{% endif %}
 <!-- بنر رویداد شاخص با قاب دولایه تورنمنت -->
 <div class="relative p-gutter-sm rounded-xl bg-dark-surface-container-lowest border border-dark-outline-variant">
 <span aria-hidden="true" class="pointer-events-none absolute top-0 right-0 w-7 h-7 border-t-2 border-r-2 border-dark-primary rounded-tr-xl"></span>
 <span aria-hidden="true" class="pointer-events-none absolute top-0 left-0 w-7 h-7 border-t-2 border-l-2 border-dark-primary rounded-tl-xl"></span>
 <span aria-hidden="true" class="pointer-events-none absolute bottom-0 right-0 w-7 h-7 border-b-2 border-r-2 border-dark-primary rounded-br-xl"></span>
 <span aria-hidden="true" class="pointer-events-none absolute bottom-0 left-0 w-7 h-7 border-b-2 border-l-2 border-dark-primary rounded-bl-xl"></span>
-<section aria-label="رویداد شاخص امروز" class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant overflow-hidden grid grid-cols-1 lg:grid-cols-[1fr_300px] items-stretch">
+<section aria-label="رویداد شاخص" class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant overflow-hidden grid grid-cols-1 lg:grid-cols-[1fr_300px] items-stretch">
 <div class="p-gutter-lg flex flex-col justify-between gap-gutter-md">
 <div class="flex flex-col gap-gutter-sm">
 <div class="flex flex-wrap items-center gap-gutter-sm">
 <span class="inline-flex items-center gap-1 rounded-full bg-dark-secondary-container border border-dark-secondary px-gutter-sm py-0.5 font-label text-label-sm text-dark-on-secondary-container">
 <span aria-hidden="true" class="w-2 h-2 rounded-full bg-dark-secondary"></span>
-<span>{{feature.status if feature else 'Chess.com'}}</span>
+<span>{{feature.status if feature else 'Lichess'}}</span>
 </span>
 <span class="font-mono text-label-sm text-dark-on-surface-variant" dir="ltr">{{feature.speed if feature else '—'}}</span>
 </div>
-<h1 class="font-headline text-headline-lg text-dark-on-surface text-balance"><bdi>{{feature.name if feature else 'مسابقات Chess.com'}}</bdi></h1>
-<p class="font-body text-body-md text-dark-on-surface-variant text-pretty">{{feature.date if feature else 'هنوز رویدادی برای حساب فعال دریافت نشده است.'}}</p>
+<h1 class="font-headline text-headline-lg text-dark-on-surface text-balance"><bdi>{{feature.name if feature else 'مسابقات شاخص جهان'}}</bdi></h1>
+<p class="font-body text-body-md text-dark-on-surface-variant text-pretty">{{feature.date if feature else 'فعلاً مسابقهٔ شاخصی برای نمایش نداریم.'}}</p>
 </div>
 <div class="flex flex-wrap items-center gap-gutter-sm">
-<a class="rounded-DEFAULT bg-dark-primary-container hover:bg-dark-primary text-dark-on-primary-container hover:text-dark-on-primary border-b-2 border-dark-primary px-gutter-lg py-gutter-sm font-label text-label-md inline-flex items-center gap-gutter-xs transition-colors duration-state-change" href="{{feature.url if feature else 'https://www.chess.com/tournaments'}}" rel="noopener noreferrer" target="_blank">
+<a class="rounded-DEFAULT bg-dark-primary-container hover:bg-dark-primary text-dark-on-primary-container hover:text-dark-on-primary border-b-2 border-dark-primary px-gutter-lg py-gutter-sm font-label text-label-md inline-flex items-center gap-gutter-xs transition-colors duration-state-change" href="{{feature.url if feature else 'https://lichess.org/broadcast'}}" rel="noopener noreferrer" target="_blank">
 <span aria-hidden="true" class="material-symbols-outlined text-[18px]">live_tv</span>
-<span>مشاهده در Chess.com</span>
+<span>مشاهده در Lichess</span>
 </a>
-<a class="rounded-DEFAULT bg-dark-surface-container hover:bg-dark-surface-container-high border border-dark-outline-variant px-gutter-md py-gutter-sm font-label text-label-md text-dark-on-surface transition-colors duration-state-change" href="https://www.chess.com/tournaments" id="register-weekly-btn" rel="noopener noreferrer" target="_blank" type="button">فهرست مسابقات Chess.com</a>
+<a class="rounded-DEFAULT bg-dark-surface-container hover:bg-dark-surface-container-high border border-dark-outline-variant px-gutter-md py-gutter-sm font-label text-label-md text-dark-on-surface transition-colors duration-state-change" href="https://lichess.org/broadcast" id="register-weekly-btn" rel="noopener noreferrer" target="_blank" type="button">فهرست مسابقات شاخص جهان</a>
 </div>
 </div>
 <div class="h-48 lg:h-auto border-t lg:border-t-0 lg:border-r border-dark-outline-variant">
-<img alt="Chess.com" class="w-full h-full object-cover" src="/static/club.svg"/>
+<img alt="Lichess" class="w-full h-full object-cover" src="/static/club.svg"/>
 </div>
 </section>
 </div>
@@ -141,13 +142,13 @@
 <div aria-label="فیلتر وضعیت مسابقات" class="flex flex-wrap items-center gap-gutter-xs" role="tablist">
 <button class="tourney-tab rounded-DEFAULT bg-dark-primary-container text-dark-on-primary-container border border-dark-primary px-gutter-md py-gutter-xs font-label text-label-md" data-status="all" type="button">همه مسابقات</button>
 <button class="tourney-tab rounded-DEFAULT bg-dark-surface-container-low hover:bg-dark-surface-container border border-dark-outline-variant px-gutter-md py-gutter-xs font-label text-label-md text-dark-on-surface-variant" data-status="in_progress" type="button">در حال برگزاری</button>
-<button class="tourney-tab rounded-DEFAULT bg-dark-surface-container-low hover:bg-dark-surface-container border border-dark-outline-variant px-gutter-md py-gutter-xs font-label text-label-md text-dark-on-surface-variant" data-status="registered" type="button">ثبت‌نام یا دعوت</button>
+<button class="tourney-tab rounded-DEFAULT bg-dark-surface-container-low hover:bg-dark-surface-container border border-dark-outline-variant px-gutter-md py-gutter-xs font-label text-label-md text-dark-on-surface-variant" data-status="registered" type="button">به‌زودی</button>
 <button class="tourney-tab rounded-DEFAULT bg-dark-surface-container-low hover:bg-dark-surface-container border border-dark-outline-variant px-gutter-md py-gutter-xs font-label text-label-md text-dark-on-surface-variant" data-status="finished" type="button">پایان‌یافته</button>
 </div>
 <span class="font-body text-body-sm text-dark-on-surface-variant tabular-nums" id="tourney-count-text">{{events|length}} رویداد</span>
 </div>
 <!-- چیدمان ۲ ستونه: راست (فهرست مسابقات) | چپ (جدول رده‌بندی و بازی‌های زنده) -->
-<div class="grid grid-cols-1 lg:grid-cols-[8fr_4fr] gap-gutter-lg items-start">
+<div class="grid grid-cols-1  gap-gutter-lg items-start">
 <!-- ستون اصلی: فهرست مسابقات -->
 <section aria-label="فهرست تورنمنت‌ها" class="flex flex-col gap-gutter-md">{% for e in events %}<article class="tourney-card rounded-lg bg-dark-surface-container-low border border-dark-outline-variant p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md" data-status="{{e.group}}">
 <div class="flex flex-col gap-gutter-xs">
@@ -156,50 +157,11 @@
 <span class="rounded-sm bg-dark-surface-container border border-dark-outline-variant px-gutter-xs py-0.5 font-mono text-label-sm text-dark-on-surface-variant" dir="ltr">{{e.speed}}</span>
 </div>
 <h2 class="font-title text-title-lg text-dark-on-surface"><bdi>{{e.name}}</bdi></h2>
-<span class="font-body text-body-sm text-dark-on-surface-variant">{{e.date or 'تاریخ اعلام نشده'}} {{ (e.players|string ~ ' بازیکن') if e.players else '' }}</span>
+<span class="font-body text-body-sm text-dark-on-surface-variant">{{e.date or 'تاریخ اعلام نشده'}} <bdi>{{e.players or ''}}</bdi></span>
 </div>
 <a class="rounded-DEFAULT bg-dark-primary-container hover:bg-dark-primary text-dark-on-primary-container px-gutter-md py-gutter-xs font-label text-label-md text-center shrink-0" href="{{e.url}}" rel="noopener noreferrer" target="_blank">مشاهده مسابقه</a>
 </article>{% else %}مسابقه‌ای دریافت نشده است.{% endfor %}</section>
-<!-- ستون کناری: جدول رده‌بندی زنده و میزهای فعال -->
-<aside aria-label="جدول رده‌بندی و بازی‌های زنده" class="flex flex-col gap-gutter-lg">
-<!-- جدول رده‌بندی زنده -->
-<section aria-label="جدول رده‌بندی" class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant overflow-hidden">
-<div class="px-gutter-md py-gutter-sm bg-dark-surface-container-lowest border-b border-dark-outline-variant flex items-center justify-between">
-<div class="flex items-center gap-gutter-xs">
-<span aria-hidden="true" class="material-symbols-outlined text-[20px] text-dark-secondary">leaderboard</span>
-<h2 class="font-title text-title-md text-dark-on-surface">رتبه‌های ثبت‌شده</h2>
-</div>
-<span class="font-body text-body-sm text-dark-on-surface-variant">@{{account}}</span>
-</div>
-<div class="divide-y divide-dark-outline-variant">{% for e in events if e.place %}<div class="px-gutter-md py-gutter-sm flex items-center justify-between bg-dark-surface-container">
-<div class="flex items-center gap-gutter-sm">
-<span class="w-6 h-6 rounded-sm bg-dark-primary-container text-dark-on-primary-container font-mono text-label-sm flex items-center justify-center tabular-nums">{{e.place}}</span>
-<div>
-<div class="font-label text-label-md text-dark-on-surface"><bdi>{{e.name}}</bdi></div>
-<div class="font-mono text-label-sm text-dark-on-surface-variant tabular-nums" dir="ltr">{{e.date}}</div>
-</div>
-</div>
-<span class="font-mono text-label-lg text-dark-primary tabular-nums" dir="ltr">{{e.players or "—"}}</span>
-</div>{% else %}هنوز داده‌ای برای نمایش نیست.{% endfor %}</div>
-</section>
-<!-- میزهای زنده دور ۹ -->
-<section aria-label="میزهای زنده" class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant overflow-hidden">
-<div class="px-gutter-md py-gutter-sm bg-dark-surface-container-lowest border-b border-dark-outline-variant flex items-center justify-between">
-<div class="flex items-center gap-gutter-xs">
-<span aria-hidden="true" class="material-symbols-outlined text-[20px] text-dark-primary">sensors</span>
-<h2 class="font-title text-title-md text-dark-on-surface">بازی‌های عمومی مسابقات</h2>
-</div>
-<span class="font-label text-label-sm text-dark-primary">آرشیو</span>
-</div>
-<div class="p-gutter-sm flex flex-col gap-gutter-xs">{% for x in related %}<a class="rounded-DEFAULT bg-dark-surface-container hover:bg-dark-surface-container-high border border-dark-outline-variant p-gutter-sm flex items-center justify-between gap-gutter-xs transition-colors duration-state-change" href="/analysis/{{x.id}}">
-<div class="flex flex-col">
-<span class="font-label text-label-md text-dark-on-surface">{{x.title}}</span>
-<span class="font-mono text-label-sm text-dark-on-surface-variant" dir="ltr">{{x.event}}</span>
-</div>
-<span class="rounded-sm bg-dark-primary-container text-dark-on-primary-container px-gutter-xs py-0.5 font-mono text-label-sm tabular-nums" dir="ltr">{{x.meta.result}}</span>
-</a>{% else %}هنوز داده‌ای برای نمایش نیست.{% endfor %}</div>
-</section>
-</aside>
+
 </div>
 </main>
 </div>

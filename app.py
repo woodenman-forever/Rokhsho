@@ -127,35 +127,61 @@ def localdate(epoch):
 
 def get_json(path):
     if not re.fullmatch('[A-Za-z0-9_/-]+',path):raise ValueError()
-    req=urllib.request.Request('https://api.chess.com/pub/'+path,headers={'User-Agent':'Rokhsho/1.0 (public chess archive reader)'})
+    req=urllib.request.Request('https://api.chess.com/pub/'+path,headers={'User-Agent':'Rokhsho/1.0 (https://github.com/woodenman-forever/Rokhsho)'})
     with urllib.request.urlopen(req,timeout=9) as resp:
         return json.loads(resp.read(24_000_000))
 
-def tournaments(a):
-    data=get_json('player/'+a+'/tournaments')
+MAJOR = re.compile(
+    r'\b(world (?:\w+ ){0,3}(?:championships?|cup)|candidates|olympiad|tata steel|'
+    r'norway chess|grand chess tour|sinquefield|saint louis rapid|gashimov memorial|'
+    r'sunway sitges|grenke|freestyle chess grand slam|fide grand swiss|'
+    r'wijk aan zee|prague chess festival|wr chess masters)\b',re.I)
+event_cache = (0, [], False)
+event_lock = threading.Lock()
+
+def select_events(data):
     result=[]
-    for group,label in [('in_progress','در حال برگزاری'),('registered','ثبت‌نام یا دعوت'),('finished','پایان‌یافته')]:
-        for row in data.get(group,[])[:12]:
-            slug=''
-            for key in ['url','@id']:
-                url=urlsplit(row.get(key,''))
-                if url.hostname in ('www.chess.com','api.chess.com') and re.fullmatch(r'/(pub/)?tournament/[\w-]+/?',url.path,re.ASCII):
-                    slug=url.path.rstrip('/').split('/')[-1];break
-            if not slug:continue
-            info={}
-            if len(result)<4:
-                try:info=get_json('tournament/'+slug)
-                except urllib.error.HTTPError as ex:
-                    if ex.code==429:break
-                except (OSError,ValueError):pass
-            start=localdate(info.get('start_time') or row.get('start_time'))
-            finish=localdate(info.get('finish_time') or row.get('finish_time'))
-            when=('شروع '+start if start else '')+(' پایان '+finish if finish else '')
-            result.append(dict(name=str(info.get('name') or slug.replace('-',' '))[:140],url='https://www.chess.com/tournament/'+slug,
-                date=when,dates=[start,finish],group=group,status=label,speed=info.get('settings',{}).get('time_control') or 'Chess.com',
-                players=info.get('settings',{}).get('registered_user_count') or row.get('total_players'),place=row.get('placement')))
-    today=localdate(time.time())
-    return sorted(result,key=lambda e:(today in e['dates'],e['group']=='in_progress',e['group']=='registered',max(e['dates'])),reverse=True)
+    seen=set()
+    for key,group,status in [('active','in_progress','در جریان'),('upcoming','registered','به‌زودی'),('past','finished','پایان‌یافته')]:
+        entries=data.get(key,[])
+        if isinstance(entries,dict):entries=entries.get('currentPageResults',[])
+        for entry in entries:
+            tour=entry.get('tour',{})
+            name=tour.get('name','')
+            tier=tour.get('tier') or 0
+            link=tour.get('url','')
+            if not re.fullmatch(r'https://lichess\.org/broadcast/[\w-]+/[A-Za-z0-9]{8}',link):continue
+            if tier<5 and not (tier==4 and MAJOR.search(name)):continue
+            if re.search(r'\b(junior|youth|amateur|school|qualifier|u-?\d{1,2}|group [b-z])\b',name,re.I):continue
+            if link in seen:continue
+            seen.add(link)
+            dates=[localdate(d/1000) for d in tour.get('dates',[]) if isinstance(d,(int,float))]
+            info=tour.get('info') or {}
+            live=group=='in_progress' and (entry.get('round') or {}).get('ongoing')
+            result.append(dict(name=name,url=link,status='پخش زنده' if live else status,
+                group=group,date=' – '.join(dict.fromkeys(dates)),speed=info.get('fideTC',''),
+                players=info.get('players',''),tier=tier))
+    return sorted(result,key=lambda e:(['in_progress','registered','finished'].index(e['group']),-e['tier']))[:24]
+
+def major_events():
+    global event_cache
+    if os.getenv('ROKHSHO_OFFLINE')=='1':return [],False
+    with event_lock:
+        if event_cache[0]<=time.monotonic():
+            try:
+                req=urllib.request.Request('https://lichess.org/api/broadcast/top',
+                    headers={'Accept':'application/json','User-Agent':'Rokhsho/1.0 (https://rokhsho.onrender.com)'})
+                with urllib.request.urlopen(req,timeout=6) as response:
+                    events=select_events(json.loads(response.read(3000000)))
+                event_cache=(time.monotonic()+300,events,False)
+            except (OSError,ValueError,TypeError,AttributeError):
+                event_cache=(time.monotonic()+60,event_cache[1],True)
+        return event_cache[1:]
+
+@app.get('/api/major-events')
+def broadcasts():
+    events,stale=major_events()
+    return dict(events=events,stale=stale)
 
 def metadata(row,game,source='',item=None):
     item=item or {}
@@ -194,10 +220,12 @@ def fetch_recent(a):
         items.extend(x for x in reversed(batch) if x.get('rules')=='chess' and x.get('pgn'))
         if len(items)>=24:break
     if months and not items:raise ValueError()
+    imported=set()
     for x in sorted(items[:24],key=lambda x:x.get('end_time',0)):
-        try:save(parse(x['pgn']),a,x)
+        try:imported.add(save(parse(x['pgn']),a,x))
         except (ValueError,IndexError,TypeError,KeyError,RecursionError):db.session.rollback()
-    return len(items[:24])
+    if items and not imported:raise ValueError()
+    return len(imported)
 
 jobs=set()
 pool=ThreadPoolExecutor(max_workers=1)
@@ -210,7 +238,7 @@ def sync_worker(uid,a):
             info=dict(row.info) if row else {}
             db.session.commit()
             errors=[]
-            for k,fetch in [('games',lambda:fetch_recent(a)),('profile',lambda:get_json('player/'+a)),('stats',lambda:get_json('player/'+a+'/stats')),('events',lambda:tournaments(a))]:
+            for k,fetch in [('games',lambda:fetch_recent(a)),('profile',lambda:get_json('player/'+a)),('stats',lambda:get_json('player/'+a+'/stats'))]:
                 try:
                     value=fetch()
                     if k=='profile':value={key:value.get(key) for key in ['name','username','title','country','avatar']}
@@ -221,10 +249,14 @@ def sync_worker(uid,a):
                             row.info={**row.info,'gm':True}
                         db.session.commit()
                     info[k]=value
-                    if k=='games':info['games_at']=int(time.time())
+                    if k=='games':
+                        info['games_at']=int(time.time())
+                        info.pop('games_error',None)
                 except Exception as e:
                     db.session.rollback()
                     errors.append(k)
+                    if k=='games':
+                        info['games_error']={404:'شناسهٔ Chess.com پیدا نشد.',429:'محدودیت درخواست Chess.com؛ کمی بعد تلاش کنید.',403:'Chess.com دسترسی سرور را رد کرد.'}.get(getattr(e,'code',0),'دریافت بازی‌ها کامل نشد. دوباره تلاش کنید.')
                     if getattr(e,'code',0) in (404,429,403):break
             now=int(time.time())
             info['errors']=errors
@@ -234,13 +266,13 @@ def sync_worker(uid,a):
     finally:
         with lock:jobs.discard((uid,a))
 
-def start_sync():
+def start_sync(force=False):
     if os.getenv('ROKHSHO_OFFLINE')=='1':return False
     key=(g.user.id,active())
     with lock:
         if key in jobs:return True
         row=db.session.get(Remote,key)
-        if (row and row.retry>time.time()) or len(jobs)>=20:return False
+        if (row and row.retry>time.time() and not (force and time.time()-row.updated>=60)) or len(jobs)>=20:return False
         jobs.add(key)
     pool.submit(sync_worker,*key)
     return True
@@ -315,7 +347,7 @@ def settings():
     except (ValueError,IndexError):abort(400)
     db.session.merge(Settings(member=u.id,info=v));db.session.commit()
     if action in ('activate','sync','connect','remove'):
-        return {'ok':True,'busy':start_sync()}
+        return {'ok':True,'busy':start_sync(force=action=='sync')}
     return {'ok':True}
 
 @app.post('/bulk')
@@ -377,11 +409,12 @@ def version():
 
 @app.get('/healthz')
 def health():
-    return {'status': 'ok'}
+    available=engine_path.is_file() and os.access(engine_path,os.X_OK)
+    return {'status': 'ok'},200,{'X-Stockfish': 'installed' if available else 'missing'}
 
 @app.before_request
 def prepare():
-    if request.endpoint in ('static','piece','version','health'): return
+    if request.endpoint in ('static','piece','version','health','broadcasts'): return
     session.setdefault('csrf',secrets.token_hex(32))
     if request.method=='POST':
         if request.form.get('csrf')!=session['csrf']: abort(400)
@@ -495,17 +528,16 @@ def profile():
 @app.get('/')
 def home():
     if not g.user: return render_template('11.html')
-    start_sync()
+    busy=start_sync()
     feed=Game.query.filter_by(public=True)
-    events=remote().get('events',[])
     period=request.args.get('period','all')
     ranked=feed.join(Reaction).filter(Reaction.kind=='star')
     days={'today':1,'week':7,'month':30,'year':365}.get(period)
     if days:ranked=ranked.join(Detail).filter(Detail.stamp>=int(time.time())-days*86400)
     top=ranked.group_by(Game.id).order_by(db.func.count().desc(),Game.id.desc()).limit(5).all()
     gm=feed.join(Detail).filter(Detail.info['gm'].as_boolean()==True).order_by(Game.id.desc()).limit(5).all()
-    return render_template('2.html',recent=my_recent(10),feed=cards(feed.order_by(Game.id.desc()).limit(5).all()),events=events,
-        today=[e for e in events if localdate(time.time()) in e['dates']],gm=cards(gm),top=cards(top),period=period)
+    return render_template('2.html',recent=my_recent(10),feed=cards(feed.order_by(Game.id.desc()).limit(5).all()),busy=busy,
+        gm=cards(gm),top=cards(top),period=period)
 
 def last_included_id():
     v=request.args.get('before','2147483648')
@@ -522,10 +554,8 @@ def listing():
     mode=request.args.get('mode','')
     if len(q)>80 or '\0' in q: abort(400)
     if page==8:
-        start_sync()
-        events=remote().get('events',[])
-        return render_template('8.html',events=events,feature=events[0] if events else None,
-            related=cards(Game.query.filter(Game.public,Game.event!='').order_by(Game.id.desc()).limit(4).all()))
+        events,stale=major_events()
+        return render_template('8.html',events=events,feature=events[0] if events else None,stale=stale)
     rows=Game.query.outerjoin(Detail)
     cat=request.args.get('cat','all')
     speed=request.args.get('speed','all')
@@ -655,14 +685,11 @@ def ingest():
             name=field('account',25)
             month=field('month',7)
             if name not in g.user.accounts.split(',') or not re.fullmatch(r'20[0-9]{2}-(0[1-9]|1[012])',month): raise ValueError
-            url='https://api.chess.com/pub/player/'+name+'/games/'+month.replace('-','/')
-            req=urllib.request.Request(url,headers={'User-Agent':'Rokhsho/1.0 (public games importer)'})
-            with urllib.request.urlopen(req,timeout=7) as r:
-                data=json.loads(r.read(5000000))
+            data=get_json('player/'+name+'/games/'+month.replace('-','/'))
             ids=[]
             for item in data['games'][-20:]:
                 if item.get('rules')!='chess': continue
-                try: ids.append(save(parse(item['pgn'])))
+                try: ids.append(save(parse(item['pgn']),name,item))
                 except (ValueError,KeyError): continue
             flash(f'{len(ids)} بازی قابل دریافت بود. بازی تکراری دوباره ذخیره نمی‌شود.')
             return redirect('/archive')
@@ -730,7 +757,8 @@ def api():
             limit('engine',65)
             if not engine_path.is_file() or not engine_slot.acquire(False): return {'error':'موتور در دسترس نیست یا مشغول است.'},503
             try:
-                with chess.engine.SimpleEngine.popen_uci(str(engine_path),timeout=5) as sf:
+                with chess.engine.SimpleEngine.popen_uci(str(engine_path),timeout=15) as sf:
+                    sf.configure({'Threads':1,'Hash':16})
                     depth=int(request.form.get('depth','18'))
                     if not 8<=depth<=30:raise ValueError
                     lines=sf.analyse(b,chess.engine.Limit(time=1.2 if depth>18 else .5,depth=depth),multipv=3)

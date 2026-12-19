@@ -166,7 +166,7 @@
 <!-- ستون اصلی (۸ ستون) -->
 <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
 <!-- ۱. اسلایدر پوستر ایونت‌ها (آماده دریافت از بک‌اند) -->
-<section aria-label="اسلایدر پوستر ایونت‌ها" class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant overflow-hidden" data-events="{{ events|tojson|forceescape }}" data-slot="event-slider">
+<section aria-label="اسلایدر پوستر ایونت‌ها" class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant overflow-hidden" data-slot="event-slider">
 <div class="relative h-48 bg-dark-surface-container-lowest flex flex-col justify-end p-gutter-md">
 <div class="flex items-end justify-between gap-gutter-md">
 <div class="flex flex-col gap-gutter-xs">
@@ -174,8 +174,8 @@
 <span aria-hidden="true" class="material-symbols-outlined text-[15px]">campaign</span>
 <span>رویدادهای منتخب</span>
 </span>
-<h2 class="font-headline text-headline-md text-dark-on-surface" id="event-poster-title">هنوز رویدادی ثبت نشده است</h2>
-<p class="font-body text-body-sm text-dark-on-surface-variant" id="event-poster-subtitle">رویدادهای Chess.com حساب فعال اینجا نمایش داده می‌شوند.</p>
+<h2 class="font-headline text-headline-md text-dark-on-surface" id="event-poster-title">مسابقات شاخص جهان</h2>
+<p class="font-body text-body-sm text-dark-on-surface-variant" id="event-poster-subtitle">در حال دریافت از Lichess…</p>
 </div>
 <div class="flex items-center gap-gutter-xs shrink-0">
 <button aria-label="پوستر قبلی" class="w-8 h-8 rounded-DEFAULT bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant flex items-center justify-center hover:bg-dark-surface-container-high" id="poster-prev" type="button">
@@ -194,15 +194,19 @@
 <div class="flex items-center gap-gutter-sm">
 <span aria-hidden="true" class="material-symbols-outlined text-[20px] text-dark-primary">history</span>
 <h2 class="font-title text-title-md text-dark-on-surface">بازی‌های اخیر من</h2>
+<button type="button" class="text-dark-primary" id="sync-games" {% if busy %}disabled{% endif %}>دریافت از Chess.com</button>
 </div>
 <a class="font-label text-label-md text-dark-primary hover:underline" href="/archive">مشاهده همه</a>
 </div>
+<div class="p-gutter-md text-body-sm" role="status"><bdi>{{account}}</bdi> ·
+{% if busy %}در حال دریافت بازی‌ها…{% elif remote.get('games_error') %}{{remote.games_error}}{% elif remote.get('games_at') %}آخرین بررسی Chess.com · {{remote.games}} بازی استاندارد{% endif %}
+{% if 'profile' in remote.get('errors',[]) %} · اطلاعات پروفایل به‌روز نشد.{% endif %}</div>
 <div class="p-gutter-lg flex flex-col items-center justify-center text-center gap-gutter-sm" data-slot="recent-games-list">{% if recent %}{% with items=recent %}{% include 'recent.html' %}{% endwith %}{% else %}
 <span aria-hidden="true" class="w-10 h-10 rounded-full bg-dark-surface-container border border-dark-outline-variant flex items-center justify-center text-dark-on-surface-variant">
 <span class="material-symbols-outlined text-[20px]">sports_esports</span>
 </span>
 <p class="font-label text-label-lg text-dark-on-surface">هنوز بازی‌ای ثبت نشده است</p>
-<p class="font-body text-body-sm text-dark-on-surface-variant max-w-md">{{ 'در حال دریافت بازی‌ها از Chess.com…' if busy else 'دریافت بازی‌ها ممکن نشد. شناسه را در تنظیمات بررسی کنید.' if remote.get('errors') else 'هنوز بازی استانداردی ثبت نشده است.' }}</p>
+<p class="font-body text-body-sm text-dark-on-surface-variant max-w-md">{{ 'در حال دریافت بازی‌ها از Chess.com…' if busy else 'دریافت بازی‌ها ممکن نشد. شناسه را در تنظیمات بررسی کنید.' if 'games' in remote.get('errors',[]) else 'هنوز بازی استانداردی ثبت نشده است.' }}</p>
 <a class="mt-gutter-xs rounded-DEFAULT bg-dark-primary-container hover:bg-dark-primary text-dark-on-primary-container hover:text-dark-on-primary px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change" href="/analysis">
                   شروع یا ثبت بازی جدید
                 </a>
@@ -260,15 +264,15 @@
 {% endif %}</div>
 </section>
 </div>
-<!-- ستون کناری (۴ ستون): مسابقات روز و آرشیو -->
+<!-- ستون کناری (۴ ستون): مسابقات شاخص و آرشیو -->
 <div class="lg:col-span-4 flex flex-col gap-gutter-lg">
-<!-- ۱. مسابقات روز -->
-<section aria-label="مسابقات روز" class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant overflow-hidden" id="tournaments">
+<!-- ۱. مسابقات شاخص -->
+<section aria-label="مسابقات شاخص" class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant overflow-hidden" id="tournaments">
 <div class="px-gutter-md py-gutter-sm bg-dark-surface-container-lowest border-b border-dark-outline-variant flex items-center justify-between">
-<h2 class="font-title text-title-md text-dark-on-surface">مسابقات روز</h2>
-<span class="font-mono text-body-sm text-dark-on-surface-variant tabular-nums" data-slot="tournaments-updated" dir="ltr">Chess.com</span>
+<h2 class="font-title text-title-md text-dark-on-surface">مسابقات شاخص</h2>
+<span class="font-mono text-body-sm text-dark-on-surface-variant tabular-nums" data-slot="tournaments-updated" dir="ltr">Lichess</span>
 </div>
-<div class="p-gutter-md text-center flex flex-col items-center gap-gutter-xs" data-slot="tournaments-list">{% for e in today %}<a href='{{e.url}}' target='_blank' rel='noopener'>{{e.name}} · {{e.date}}</a>{% else %}<a href='/events'>برای امروز رویدادی با تاریخ تأییدشده نداریم. همهٔ مسابقات</a>{% endfor %}</div>
+<div class="p-gutter-md text-center flex flex-col items-center gap-gutter-xs" data-slot="tournaments-list">در حال دریافت…</div>
 </section>
 <!-- ۳. آرشیو استادبزرگان -->
 <section aria-label="آرشیو استادبزرگان" class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant overflow-hidden" id="archive">
